@@ -58,9 +58,9 @@ function streakNow() { const y = dayKey(new Date(Date.now() - 864e5)); return st
 
 function askName(after) {
   openSheet((s) => {
-    s.append(title('Who’s playing?'), el('p', 'hint', 'This is the name shown on the public leaderboard.'));
+    s.append(title('Who’s playing?'), el('p', 'hint', 'Shown on the public leaderboard. Leave it empty to play without posting.'));
     const f = el('form'), i = el('input'); i.maxLength = 20; i.value = store.name; i.placeholder = 'Your name'; i.autocomplete = 'nickname'; i.setAttribute('aria-label', 'Your name'); i.enterKeyHint = 'done';
-    const b = el('button', 'btn gold', 'Save name'); f.append(i, b); f.addEventListener('submit', (e) => { e.preventDefault(); const v = i.value.trim(); if (!v) { i.focus(); return; } store.name = v; save(); play('stamp'); closeSheet(true); drawHome(); after?.(); }); s.append(f); setTimeout(() => i.focus(), 60);
+    const b = el('button', 'btn gold', 'Save name'); f.append(i, b); f.addEventListener('submit', (e) => { e.preventDefault(); store.name = i.value.trim(); save(); play(store.name ? 'stamp' : 'tap'); closeSheet(true); drawHome(); after?.(); }); s.append(f); setTimeout(() => i.focus(), 60);
   }, { onClose: () => {} });
 }
 $('name-chip').addEventListener('click', () => { play('tap'); askName(); });
