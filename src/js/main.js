@@ -165,7 +165,7 @@ function drawTurn() {
 // ---------- pause ----------
 function pause() {
   if (!game || game.over || busy || game.pausedAt !== null || screen !== 'game') return; game.pause(now()); cancelAnimationFrame(raf); clearTimeout(closeT); $('board').classList.add('hide');
-  openSheet((s) => { s.append(title('Paused'), el('p', 'hint', 'The clock has stopped and the board is covered.'), btn('Keep playing', 'gold', () => closeSheet()), btn('Start over', 'line', () => { closeSheet(true); $('board').classList.remove('hide'); runner(); }), btn('Leave game', 'line', () => { $('board').classList.remove('hide'); show(cfg.mode === 'journey' ? 'journey' : 'home'); })); }, { onClose: resume });
+  openSheet((s) => { s.append(title('Paused'), el('p', 'hint', 'The clock has stopped and the board is covered.'), btn('Keep playing', 'gold', () => closeSheet()), btn('Start over', 'plain', () => { closeSheet(true); $('board').classList.remove('hide'); runner(); }), btn('Leave game', 'plain', () => { $('board').classList.remove('hide'); show(cfg.mode === 'journey' ? 'journey' : 'home'); })); }, { onClose: resume });
 }
 function resume() { $('board').classList.remove('hide'); if (!game) return; game.resume(now()); if (game.pending) { const p = game.settle(now()); p?.forEach((u) => board.up(u, false)); } loop(); }
 $('pause').addEventListener('click', () => { play('tap'); pause(); });
@@ -186,7 +186,7 @@ async function finish(won) {
 function line(k, v, cls = '') { const r = el('div', 'line ' + cls); r.append(el('span', '', k), el('b', '', v)); return r; }
 function countUp(node, to, ms = 900) { if (fx.calm()) { node.textContent = fmt(to); return; } const s = now(); let l = 0; const f = () => { const k = Math.min(1, (now() - s) / ms), e = 1 - (1 - k) ** 3; node.textContent = fmt(to * e); if (now() - l > 60 && k < 1) { l = now(); play('count', e); } if (k < 1 && node.isConnected) requestAnimationFrame(f); }; f(); }
 const again = (label = 'Play again') => btn(label, 'gold big', () => { closeSheet(true); runner(); });
-const leave = () => btn(cfg.mode === 'journey' ? 'Back to the map' : 'Home', 'line', () => show(cfg.mode === 'journey' ? 'journey' : 'home'));
+const leave = () => btn(cfg.mode === 'journey' ? 'Back to the map' : 'Home', 'plain', () => show(cfg.mode === 'journey' ? 'journey' : 'home'));
 
 function wonResult(g, c) {
   const p = g.parts(0), sc = g.score(0), errs = c.mode === 'classic' ? g.misses : g.slips; const bestKey = c.mode === 'journey' ? 'stop' + c.stop : c.mode, old = store.best[bestKey] || 0, pb = sc > old; if (pb) store.best[bestKey] = sc;
@@ -202,8 +202,8 @@ function wonResult(g, c) {
     if (c.mode === 'journey') { const [s2, s3, t3] = STOPS[c.stop - 1].stars; if (stars < 3) s.append(el('p', 'tip', stars === 1 ? `Two stars: ${s2} slips or fewer.` : `Three stars: ${s3 === 0 ? 'no slips' : s3 === 1 ? '1 slip at most' : s3 + ' slips at most'}, under ${t3} seconds.`)); const u = BACK_INFO.find((x) => x.stars > before && x.stars <= after); if (u) s.append(el('p', 'unlock', `New card back: ${u.name}. It’s in your Passport.`)); }
     const slot = el('div', 'rank'); if (c.mode !== 'journey') { s.append(slot); if (c.mode === 'daily' && !day) slot.append(el('p', 'hint', 'Practice run. Your first try today is the one that counts.')); else saveScore(slot, c, sc, { time: Math.round(p.t), wrong: g.misses, slips: g.slips }); }
     const row = el('div', 'actions');
-    if (c.mode === 'journey' && c.stop < 12) { row.append(btn(`Next: ${STOPS[c.stop].name}`, 'gold big', () => { closeSheet(true); briefing(STOPS[c.stop]); }), btn('Play again', 'line', () => { closeSheet(true); runner(); })); }
-    else if (c.mode === 'daily') row.append(btn('Share result', 'gold big', shareDaily), btn('Practice again', 'line', () => { closeSheet(true); runner(); })); else row.append(again());
+    if (c.mode === 'journey' && c.stop < 12) { row.append(btn(`Next: ${STOPS[c.stop].name}`, 'gold big', () => { closeSheet(true); briefing(STOPS[c.stop]); }), btn('Play again', 'plain', () => { closeSheet(true); runner(); })); }
+    else if (c.mode === 'daily') row.append(btn('Share result', 'gold big', shareDaily), btn('Practice again', 'plain', () => { closeSheet(true); runner(); })); else row.append(again());
     row.append(leave()); s.append(row);
   }, { cls: 'result' });
 }
@@ -238,27 +238,27 @@ $('play-daily').addEventListener('click', () => {
   openSheet((s) => {
     s.append(title(`Daily Deal #${dailyNumber(k)}`), el('p', 'lead', 'Ten pairs, dealt the same for everyone today.')); if (c.night) s.append(el('p', 'twist', 'Today: day and night versions are different cards.')); if (c.gust) s.append(el('p', 'twist', `Today: every ${c.gust === 3 ? 'third' : 'fourth'} miss, a gust swaps two cards.`));
     const h = Math.floor((864e5 - (Date.now() % 864e5)) / 36e5), m = Math.floor(((864e5 - (Date.now() % 864e5)) % 36e5) / 6e4);
-    if (d) { s.append(line('Your score', fmt(d.score)), line('Next deal in', `${h}h ${m}m`), btn('Share result', 'gold big', shareDaily), btn('Practice this board', 'line', go)); }
-    else s.append(el('p', 'hint', 'Your first finish is the one that counts.'), btn('Deal me in', 'gold big', go)); s.append(btn('Not now', 'line', () => closeSheet()));
+    if (d) { s.append(line('Your score', fmt(d.score)), line('Next deal in', `${h}h ${m}m`), btn('Share result', 'gold big', shareDaily), btn('Practice this board', 'plain', go)); }
+    else s.append(el('p', 'hint', 'Your first finish is the one that counts.'), btn('Deal me in', 'gold big', go)); s.append(btn('Not now', 'plain', () => closeSheet()));
   }, { onClose: () => {} });
 });
 function briefing(st) {
   if (screen !== 'journey') show('journey');
   openSheet((s) => {
-    const pc = el('div', 'poster'); pc.style.backgroundImage = `url(${art(st.motif)})`; s.append(pc, title(st.name)); if (st.twist) s.append(el('p', 'twist', st.twist)); s.append(el('p', 'lead', st.say)); const [s2, s3, t3] = st.stars; const g = el('div', 'goals'); [[1, 'Finish the board'], [2, `${s2} slips or fewer`], [3, `${s3 === 0 ? 'No slips' : s3 === 1 ? '1 slip at most' : s3 + ' slips at most'}, under ${t3}s`]].forEach(([n, t]) => { const r = el('div', (store.stars[st.id] || 0) >= n ? 'got' : ''); for (let i = 0; i < n; i++) r.append(icon('star')); r.append(el('span', '', t)); g.append(r); }); s.append(g, btn('Play', 'gold big', () => { closeSheet(true); begin(stopConfig(st)); }), btn('Not now', 'line', () => closeSheet()));
+    const pc = el('div', 'poster'); pc.style.backgroundImage = `url(${art(st.motif)})`; s.append(pc, title(st.name)); if (st.twist) s.append(el('p', 'twist', st.twist)); s.append(el('p', 'lead', st.say)); const [s2, s3, t3] = st.stars; const g = el('div', 'goals'); [[1, 'Finish the board'], [2, `${s2} slips or fewer`], [3, `${s3 === 0 ? 'No slips' : s3 === 1 ? '1 slip at most' : s3 + ' slips at most'}, under ${t3}s`]].forEach(([n, t]) => { const r = el('div', (store.stars[st.id] || 0) >= n ? 'got' : ''); for (let i = 0; i < n; i++) r.append(icon('star')); r.append(el('span', '', t)); g.append(r); }); s.append(g, btn('Play', 'gold big', () => { closeSheet(true); begin(stopConfig(st)); }), btn('Not now', 'plain', () => closeSheet()));
   }, { cls: 'brief', onClose: () => {} });
 }
 $('open-journey').addEventListener('click', () => { play('tap'); show('journey'); });
 function drawJourney() {
   $('star-total').textContent = `${totalStars()}/36`; const next = STOPS.find((s) => !store.stars[s.id])?.id || 13; let here;
-  $('map').replaceChildren(...STOPS.map((s) => { const li = el('li', s.id === next ? 'next' : s.id < next ? 'past' : 'locked'), b = el('button', 'stop'); b.type = 'button'; b.disabled = s.id > next; const pc = el('span', 'pic'); pc.style.backgroundImage = `url(${art(s.motif)})`; if (s.id > next) pc.append(icon('lock')); const t = el('span', 'txt'); t.append(el('b', '', s.name), el('small', '', s.id > next ? `Finish ${STOPS[s.id - 2].name} first` : [`${s.sets} ${s.group === 3 ? 'triples' : 'pairs'}`, s.twist].filter(Boolean).join(', '))); const r = el('span', 'mini'); for (let i = 1; i <= 3; i++) { const x = icon('star'); if ((store.stars[s.id] || 0) >= i) x.classList.add('on'); r.append(x); } if (s.id <= next) t.append(r); b.append(pc, t); b.setAttribute('aria-label', `${s.name}, ${s.id > next ? 'locked' : (store.stars[s.id] || 0) + ' of 3 stars'}`); b.addEventListener('click', () => { play('tap'); briefing(s); }); li.append(b); if (s.id === next) here = li; return li; }));
+  $('map').replaceChildren(...STOPS.map((s) => { const li = el('li', s.id === next ? 'next' : s.id < next ? 'past' : 'locked'), b = el('button', 'stop'); b.type = 'button'; b.disabled = s.id > next; const pc = el('span', 'pic'); pc.style.backgroundImage = `url(${art(s.motif)})`; if (s.id > next) pc.append(icon('lock')); const t = el('span', 'txt'); t.append(el('b', '', s.name), el('small', '', s.id > next ? `Finish ${STOPS[s.id - 2].name} first` : [`${s.sets} ${s.group === 3 ? 'triples' : 'pairs'}`, s.group === 3 ? '' : s.twist?.toLowerCase()].filter(Boolean).join(', '))); const r = el('span', 'mini'); for (let i = 1; i <= 3; i++) { const x = icon('star'); if ((store.stars[s.id] || 0) >= i) x.classList.add('on'); r.append(x); } if (s.id <= next) t.append(r); b.append(pc, t); b.setAttribute('aria-label', `${s.name}, ${s.id > next ? 'locked' : (store.stars[s.id] || 0) + ' of 3 stars'}`); b.addEventListener('click', () => { play('tap'); briefing(s); }); li.append(b); if (s.id === next) here = li; return li; }));
   here?.scrollIntoView({ block: 'center' });
 }
 $('open-passport').addEventListener('click', () => { play('tap'); show('passport'); });
 function drawPassport() {
   const got = Object.keys(store.seen).length; $('stamp-total').textContent = `${got}/24`;
   $('stats').replaceChildren(...[[fmt(store.best.classic || 0), 'Classic best'], [store.wins, 'Boards cleared'], [store.topStreak, 'Best streak'], [streakNow(), 'Daily streak']].map(([v, k]) => { const d = el('div'); d.append(el('b', '', v), el('span', '', k)); return d; }));
-  $('stamps').replaceChildren(...Object.entries(CARD_INFO).map(([id, c]) => { const n = store.seen[id], b = el('button', n ? 'stamp' : 'stamp none'); b.type = 'button'; b.disabled = !n; b.setAttribute('aria-label', n ? `${c.name}, matched ${n} times` : 'Not collected yet'); if (n) b.style.backgroundImage = `url(${art(id)})`; b.addEventListener('click', () => { play('tap'); openSheet((s) => { const p = el('div', 'poster xl'); p.style.backgroundImage = `url(${pic('xl/' + c.key)})`; s.append(p, title(c.name), el('p', 'twist', c.place), el('p', 'lead', c.say), el('p', 'hint', `Matched ${n} ${n === 1 ? 'time' : 'times'}`), btn('Close', 'line', () => closeSheet())); }, { cls: 'brief', onClose: () => {} }); }); return b; }));
+  $('stamps').replaceChildren(...Object.entries(CARD_INFO).map(([id, c]) => { const n = store.seen[id], b = el('button', n ? 'stamp' : 'stamp none'); b.type = 'button'; b.disabled = !n; b.setAttribute('aria-label', n ? `${c.name}, matched ${n} times` : 'Not collected yet'); if (n) b.style.backgroundImage = `url(${art(id)})`; b.addEventListener('click', () => { play('tap'); openSheet((s) => { const p = el('div', 'poster xl'); p.style.backgroundImage = `url(${pic('xl/' + c.key)})`; s.append(p, title(c.name), el('p', 'twist', c.place), el('p', 'lead', c.say), el('p', 'hint', `Matched ${n} ${n === 1 ? 'time' : 'times'}`), btn('Close', 'plain', () => closeSheet())); }, { cls: 'brief', onClose: () => {} }); }); return b; }));
   const st = totalStars(); $('backs').replaceChildren(...BACK_INFO.map((k) => { const open = st >= k.stars, b = el('button', 'bk' + (store.back === k.id ? ' sel' : '') + (open ? '' : ' none')); b.type = 'button'; b.disabled = !open; const p = el('span', 'pic'); p.style.backgroundImage = `url(${pic('back-' + k.id)})`; if (!open) p.append(icon('lock')); b.append(p, el('small', '', open ? k.name : `${k.stars} stars`)); b.setAttribute('aria-pressed', store.back === k.id); b.addEventListener('click', () => { store.back = k.id; save(); play('stamp'); drawPassport(); }); return b; }));
 }
 
@@ -270,10 +270,10 @@ async function drawBoards() {
   document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === tab)); const my = tab, L = $('list'), N = $('list-note'); N.textContent = ''; L.replaceChildren(...Array.from({ length: 6 }, () => el('li', 'ghost')));
   try {
     const rows = await net.top(my); if (my !== tab || screen !== 'boards') return; if (my === 'alltime') leaders = rows;
-    L.replaceChildren(...rows.map((r) => { const li = el('li', [r.rank <= 3 ? 'm' + r.rank : '', store.name && r.player_name.toLowerCase() === store.name.toLowerCase() ? 'me' : ''].join(' ')); const w = el('span', 'who'); w.append(el('b', '', r.player_name)); const w0 = r.metadata?.wrong, t = my === 'deal' ? r.metadata?.time : w0 === undefined ? 0 : (1e6 - w0 * 25000 - r.score) / 10 + 10000, bits = []; if (t > 0) bits.push(secs(t)); if (r.metadata?.wrong !== undefined) bits.push(r.metadata.wrong === 1 ? '1 miss' : r.metadata.wrong + ' misses'); if (r.metadata?.from) bits.push('original game'); w.append(el('small', '', bits.join(', '))); li.append(el('span', 'no', r.rank), w, el('span', 'pts', fmt(r.score))); return li; }));
+    L.replaceChildren(...rows.map((r) => { const li = el('li', [r.rank <= 3 ? 'm' + r.rank : '', store.name && r.player_name.toLowerCase() === store.name.toLowerCase() ? 'me' : ''].join(' ')); const w = el('span', 'who'); const nm = el('b', '', r.player_name); w.append(nm); if (r.metadata?.from) nm.append(el('i', 'og', 'Original')); const w0 = r.metadata?.wrong, t = my === 'deal' ? r.metadata?.time : w0 === undefined ? 0 : (1e6 - w0 * 25000 - r.score) / 10 + 10000, bits = []; if (t > 0) bits.push(secs(t)); if (r.metadata?.wrong !== undefined) bits.push(r.metadata.wrong === 1 ? '1 miss' : r.metadata.wrong + ' misses'); w.append(el('small', '', bits.join(', '))); li.append(el('span', 'no', r.rank), w, el('span', 'pts', fmt(r.score))); return li; }));
     const h = Math.ceil((864e5 - (Date.now() % 864e5)) / 36e5);
     if (!rows.length) L.replaceChildren(el('li', 'empty', my === 'deal' ? 'Nobody has played today’s deal yet. Be first.' : 'No scores yet today. The top spot is open.')); N.textContent = my === 'alltime' ? 'Classic scores, old and new, on the same rules.' : `Starts fresh in about ${h} ${h === 1 ? 'hour' : 'hours'}.`;
-  } catch { if (my !== tab) return; L.replaceChildren(el('li', 'empty', 'The leaderboard didn’t load. Check your connection.')); N.textContent = ''; const li = el('li', 'empty'); li.append(btn('Try again', 'line', drawBoards)); L.append(li); }
+  } catch { if (my !== tab) return; L.replaceChildren(el('li', 'empty', 'The leaderboard didn’t load. Check your connection.')); N.textContent = ''; const li = el('li', 'empty'); li.append(btn('Try again', 'plain', drawBoards)); L.append(li); }
 }
 
 // ---------- go ----------
