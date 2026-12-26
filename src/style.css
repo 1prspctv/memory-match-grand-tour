@@ -32,7 +32,7 @@ body[data-screen=game] .rays,body.still .rays{animation-play-state:paused}
 .count{min-width:48px;display:flex;gap:4px;align-items:center;justify-content:flex-end;font-variant-numeric:tabular-nums}.count svg{width:18px;fill:var(--gold);stroke:none}
 
 /* home */
-#home{align-items:center;overflow-y:auto}
+#home{align-items:center;overflow:hidden auto}
 .hero{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.6vh,28px);min-height:270px;width:100%}
 .logo{text-align:center;font-size:clamp(46px,min(15.2vw,9.4vh),108px);line-height:.86;color:var(--cream)}
 .logo span{display:block;text-shadow:.035em .035em 0 var(--coral),.07em .07em 0 var(--ink)}

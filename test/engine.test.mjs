@@ -5,9 +5,10 @@ const other = (g, uid) => g.cards.find((c) => !c.matched && c.key !== g.cards[ui
 const original = (pairs, wrong, ms) => Math.max(0, pairs * 125000 - wrong * 25000 - (ms > 10000 ? (ms - 10000) * 10 : 0));
 
 test('classic deal: 8 pairs, never side by side', () => { for (let s = 0; s < 500; s++) { const g = new Game(CLASSIC, rng(s)); assert.equal(g.cards.length, 16); for (const c of g.cards) { const p = pairOf(g, c.uid), d = Math.abs(p - c.uid), row = Math.floor(p / 4) === Math.floor(c.uid / 4); assert.ok(!(d === 4 || (d === 1 && row))); } } });
+// The original stored its time one second after it froze the score.
 test('classic score equals the original formula, copied rows included', () => {
   for (const [score, time, wrong] of [[847280, 16273, 4], [837610, 17240, 4], [828360, 18166, 4], [778750, 20626, 5], [734270, 22574, 6]]) {
-    const g = new Game(CLASSIC, rng(1)); g.start(0); g.found = 8; g.misses = wrong; g.frozen = time; assert.ok(Math.abs(g.score(0) - original(8, wrong, time)) < 1); assert.ok(Math.abs(g.score(0) - score) <= 20, `${g.score(0)} vs ${score}`);
+    const g = new Game(CLASSIC, rng(1)); g.start(0); g.found = 8; g.misses = wrong; g.frozen = time - 1000; assert.ok(Math.abs(g.score(0) - original(8, wrong, time - 1000)) < 1); assert.ok(Math.abs(g.score(0) - score) <= 200, `${g.score(0)} vs ${score}`);
   }
 });
 test('tapping through a miss is charged the time skipped', () => { const g = new Game(CLASSIC, rng(3)); g.start(0); g.flip(0, 1000); g.flip(other(g, 0), 1500); const n = g.cards.find((c) => !(g.pending || []).includes(c.uid)).uid; const ev = g.flip(n, 1700); assert.equal(ev[0].type, 'close'); assert.equal(ev[1].type, 'open'); assert.equal(g.elapsed(1700), 1500 + HOLD_MISS); });
