@@ -20,7 +20,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke
 .tint{position:absolute;inset:0;background:var(--tint,transparent);opacity:0;transition:opacity .5s}
 body[data-screen=game] .tint{opacity:.86}
 body[data-screen=game] .rays,body.still .rays{animation-play-state:paused}
-.hills{position:absolute;left:0;bottom:0;width:100%;height:clamp(120px,26vh,300px);stroke:none}
+.hills{position:absolute;left:0;bottom:0;width:max(100%,1000px);height:clamp(120px,26vh,300px);stroke:none}
 .bal{position:absolute;stroke:none;display:none;animation:drift 26s ease-in-out infinite alternate}.bal.a{width:clamp(90px,10vw,170px);height:auto;left:9%;top:20%}.bal.b{width:clamp(50px,5vw,90px);height:auto;right:13%;top:38%;animation-duration:34s;animation-delay:-12s}
 @media(min-width:1000px){[data-screen=home] .bal{display:block}}@keyframes drift{from{transform:translate(-14px,18px) rotate(-2deg)}to{transform:translate(26px,-26px) rotate(3deg)}}
 @keyframes spin{to{transform:rotate(1turn)}}
@@ -95,7 +95,7 @@ body[data-turn="0"]{--tint:#8c3527!important}body[data-turn="1"]{--tint:#0b5f57!
 
 /* sheets */
 .veil{position:fixed;inset:0;background:#06202899;z-index:20;animation:fade .2s}@keyframes fade{from{opacity:0}}
-.sheet{position:fixed;z-index:21;left:0;right:0;bottom:0;margin:0 auto;max-width:460px;max-height:92dvh;overflow-y:auto;background:var(--cream);color:var(--ink);border-radius:26px 26px 0 0;padding:26px 22px max(18px,env(safe-area-inset-bottom));display:grid;gap:12px;animation:rise .34s var(--out);outline:0}
+.sheet{scrollbar-width:none;position:fixed;z-index:21;left:0;right:0;bottom:0;margin:0 auto;max-width:460px;max-height:92dvh;overflow-y:auto;background:var(--cream);color:var(--ink);border-radius:26px 26px 0 0;padding:26px 22px max(18px,env(safe-area-inset-bottom));display:grid;gap:12px;animation:rise .34s var(--out);outline:0}
 @keyframes rise{from{transform:translateY(60%);opacity:0}}
 @media(min-width:640px),(min-height:900px) and (min-width:520px){.sheet{bottom:auto;top:50%;transform:translateY(-50%);border-radius:26px;padding:28px}@keyframes rise{from{transform:translateY(-40%);opacity:0}}}
 .sheet h2{font-size:30px;text-align:center}.sheet .hint,.sheet .lead,.sheet .tip,.twist{text-align:center;text-wrap:balance}.sheet .hint{color:#43566B;font-size:15px}.lead{font-size:18px;font-weight:600}
