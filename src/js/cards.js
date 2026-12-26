@@ -1,0 +1,31 @@
+// Names and captions for the passport. The drawings live in art/cards.mjs.
+export const CARD_INFO = {
+  1: { key: 'peak', name: 'Alpenglow', place: 'High Alps', say: 'The summit keeps the light long after the valley lets go.' },
+  2: { key: 'palm', name: 'Palm Cove', place: 'Trade-wind coast', say: 'Leave your watch in the room.' },
+  3: { key: 'wave', name: 'Big Swell', place: 'North Shore', say: 'Best admired from the sand.' },
+  4: { key: 'blossom', name: 'Hanami', place: 'Cherry blossom season', say: 'Gone in a week. Go now.' },
+  5: { key: 'butterfly', name: 'Monarch', place: 'Migration valley', say: 'The lightest traveler on the tour.' },
+  6: { key: 'sunrise', name: 'First Light', place: 'Eastern horizon', say: 'Worth the four o’clock alarm.' },
+  7: { key: 'moon', name: 'Moonrise', place: 'Silent dunes', say: 'No signal, no crowds, no hurry.' },
+  8: { key: 'tower', name: 'Tokyo Tower', place: 'Tokyo', say: 'Red, white and best at dusk.' },
+  9: { key: 'castle', name: 'Castle Keep', place: 'Rhine country', say: 'Mind the drawbridge.' },
+  10: { key: 'torch', name: 'Liberty', place: 'New York Harbor', say: 'She has been holding that up for a while.' },
+  11: { key: 'domes', name: 'Evening Domes', place: 'Bosphorus', say: 'Two continents, one sunset.' },
+  12: { key: 'temple', name: 'Marble Steps', place: 'Athens', say: 'Every column has a favorite hour.' },
+  13: { key: 'moai', name: 'Stone Watcher', place: 'Rapa Nui', say: 'Never forgets a face.' },
+  14: { key: 'torii', name: 'Tide Gate', place: 'Miyajima', say: 'Walk under at low tide, drift past at high.' },
+  15: { key: 'wheel', name: 'Big Wheel', place: 'The boardwalk', say: 'One more turn. Just one.' },
+  16: { key: 'diamond', name: 'Blue Diamond', place: 'The jeweler’s window', say: 'Looking is free.' },
+  17: { key: 'crown', name: 'Crown Jewels', place: 'The royal vault', say: 'Heavier than it looks.' },
+  18: { key: 'racer', name: 'Grand Prix', place: 'The coast road', say: 'The scenic route, very quickly.' },
+  19: { key: 'sail', name: 'Regatta', place: 'Harbor mouth', say: 'Wind on the beam and nowhere to be.' },
+  20: { key: 'watch', name: 'Station Clock', place: 'Platform nine', say: 'The train leaves with or without you.' },
+  21: { key: 'ring', name: 'The Proposal', place: 'Rooftop, 9 pm', say: 'They said yes.' },
+  22: { key: 'plane', name: 'Clipper', place: 'Above the clouds', say: 'Window seat, always.' },
+  23: { key: 'toast', name: 'Bon Voyage', place: 'The departures bar', say: 'To the next one.' },
+  24: { key: 'balloon', name: 'Hot Air', place: 'Cappadocia', say: 'Up before the sun, down before breakfast.' },
+};
+export const BACK_INFO = [
+  { id: 'compass', name: 'Compass Rose', stars: 0 }, { id: 'waves', name: 'Seven Seas', stars: 5 }, { id: 'sunburst', name: 'Sunburst', stars: 11 },
+  { id: 'baggage', name: 'Baggage Tag', stars: 18 }, { id: 'night', name: 'Night Flight', stars: 25 }, { id: 'royal', name: 'Grand Tour Gold', stars: 32 },
+];

@@ -1,6 +1,0 @@
-<!doctype html><meta charset=utf-8><title>probe</title><pre id=o>loading</pre><script type=module>
-const o=document.getElementById('o'),B='https://memory-match-free.vercel.app';
-try{const h=await(await fetch(B+'/')).text();const s=[...h.matchAll(/\/_next\/static\/[^"\\]+?\.js/g)].map(m=>m[0]);const u=[...new Set(s)];let out='scripts '+u.length+'\n';
-for(const p of u){const t=await(await fetch(B+p)).text();for(const m of t.matchAll(/https:\/\/[a-z]{15,}\.supabase\.co/g))out+=p+' URL '+m[0]+'\n';for(const m of t.matchAll(/eyJ[\w-]+\.[\w-]+\.[\w-]+|sb_publishable_[\w-]+/g))out+=p+' KEY '+m[0]+'\n';}
-o.textContent=out}catch(e){o.textContent='ERR '+e}
-</script>
