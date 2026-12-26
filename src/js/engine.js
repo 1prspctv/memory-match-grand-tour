@@ -56,7 +56,7 @@ export class Game {
     const card = this.cards[uid];
     if (this.over || this.pausedAt !== null || this.t0 === null || !card || card.matched || this.open.includes(uid)) return ev;
     if (this.expire(now)) return [{ type: 'timeup' }];
-    if (this.pending || now < this.lockUntil) { const p = this.settle(now); if (p) { ev.push({ type: 'close', uids: p }); if (p.includes(uid) && this.cfg.strictReflip) return ev; } }
+    if (this.pending || now < this.lockUntil) { const p = this.settle(now); if (p) ev.push({ type: 'close', uids: p }); }
     const first = this.open[0] !== undefined ? this.cards[this.open[0]] : null;
     const wasSeen = card.seen;
     if (first === null) {

@@ -1,10 +1,10 @@
 // Every sound is synthesised here. No samples, nothing to download.
 import { store } from './store.js';
 let ctx, master, sfx, mus, noise, timer, step = 0, nextAt = 0;
-function boot() {
-  if (ctx) return;
+function boot(given) {
+  if (ctx && !given) return;
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  ctx = new AC();
+  ctx = given || new AC();
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ctx.destination);
   master = ctx.createGain(); master.gain.value = .9; master.connect(comp);
   sfx = ctx.createGain(); sfx.connect(master); mus = ctx.createGain(); mus.gain.value = 0; mus.connect(master);
@@ -49,6 +49,14 @@ const S = {
   stamp: () => { tone(110, { d: .14, g: .4, to: 60 }); hiss({ d: .06, g: .22, f: 900 }); },
 };
 export function play(name, arg) { if (!store.sound) return; boot(); if (!ctx || ctx.state !== 'running') return; try { S[name](arg); } catch { /* sound must never stop play */ } }
+
+// Lab only: renders one sound offline and measures it.
+export async function measure(name, arg) {
+  if (!__LAB__) return null; const keep = ctx, off = new OfflineAudioContext(2, 44100 * 2.4, 44100); boot(off); S[name](arg); const buf = await off.startRendering(); ctx = keep;
+  const d = buf.getChannelData(0); let peak = 0, sum = 0, end = 0; for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; sum += v * v; if (v > .004) end = i; }
+  return { name, peak: +peak.toFixed(3), rms: +Math.sqrt(sum / Math.max(1, end)).toFixed(3), ms: Math.round(end / 44.1) };
+}
+export const NAMES = Object.keys(S);
 
 // A slow kalimba loop, made as it plays so it never repeats exactly.
 const CHORDS = [[261.63, 329.63, 392], [220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66]];
