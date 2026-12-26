@@ -77,13 +77,13 @@ $('open-settings').addEventListener('click', () => { play('tap'); settings(); })
 // ---------- play ----------
 let game = null, cfg = null, token = 0, raf = 0, closeT = 0, busy = false, lastTick = -1, runner = null;
 const board = new Board($('board'), tap);
-function stopGame() { token++; cancelAnimationFrame(raf); clearTimeout(closeT); game = null; document.body.classList.remove('low'); fx.clear(); }
+function stopGame() { token++; cancelAnimationFrame(raf); clearTimeout(closeT); game = null; delete document.body.dataset.turn; document.body.classList.remove('low'); fx.clear(); }
 
 async function begin(c, seed) {
   unlock(); cfg = c; runner = () => begin(c, seed); show('game'); stopGame(); const my = ++token; busy = true;
   game = new Game(c, seed ? rng(seed) : Math.random); const g = game;
   document.body.style.setProperty('--tint', c.mode === 'journey' ? STOPS[c.stop - 1].tint : c.mode === 'daily' ? '#7a2f2a' : c.duel ? '#17375e' : '#0a3b45');
-  $('score').textContent = c.duel ? '0 : 0' : fmt(g.live(0)); $('score-sub').textContent = ''; $('streak').textContent = ''; $('streak').className = 'streak';
+  if (!c.duel) $('score').textContent = fmt(g.live(0)); $('score-sub').textContent = ''; $('streak').textContent = ''; $('streak').className = 'streak';
   $('clock').hidden = !!c.duel; $('time').textContent = Math.ceil((c.limit || 0) / 1000); $('ring').style.strokeDashoffset = 0;
   $('lantern').hidden = c.lanterns === undefined; lanternUI(); drawTray(); drawTurn(); lastTick = -1;
   await board.load(g, store.back); if (my !== token) return;
@@ -101,7 +101,7 @@ function loop() {
     if (g.expire(t)) { finish(false); return; }
     if (!cfg.duel) {
       const sc = g.live(t); $('score').textContent = fmt(sc);
-      const left = Math.ceil(g.left(t) / 1000); if (left !== lastTick) { lastTick = left; $('time').textContent = left; $('ring').style.strokeDashoffset = 100 - (g.left(t) / cfg.limit) * 100; const low = left <= 10; document.body.classList.toggle('low', low); if (low && left > 0) play('tick'); if (cfg.mode === 'classic') $('score-sub').textContent = paceText(sc); }
+      const left = Math.ceil(g.left(t) / 1000); if (left !== lastTick) { lastTick = left; $('time').textContent = left; $('ring').style.strokeDashoffset = 100 - (g.left(t) / cfg.limit) * 100; const low = left <= 10; document.body.classList.toggle('low', low); if (low && left > 0) play('tick'); if (cfg.mode === 'classic') { const p = paceText(sc), e = $('score-sub'); if (p !== e.textContent) { e.textContent = p; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } } }
     }
     raf = requestAnimationFrame(f);
   }; raf = requestAnimationFrame(f);
@@ -159,7 +159,7 @@ function fly(e) {
   const sx = b.width / a.width; f.animate([{ transform: 'none' }, { transform: `translate(${(b.left - a.left) * .4}px,${(b.top - a.top) * .55 - 30}px) scale(${.6 + sx * .3}) rotate(-8deg)`, offset: .5 }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${sx})` }], { duration: 430, easing: 'cubic-bezier(.5,0,.3,1)' }).finished.then(land, land).then(() => f.remove());
 }
 function drawTurn() {
-  if (!cfg.duel || !game) { delete document.body.dataset.turn; return; } document.body.dataset.turn = game.turn; const [a, b] = game.points; $('score').textContent = `${a} : ${b}`; $('score-sub').textContent = game.over ? '' : game.turn ? 'Teal’s turn' : 'Coral’s turn';
+  if (!cfg.duel || !game) { delete document.body.dataset.turn; return; } document.body.dataset.turn = game.turn; const [a, b] = game.points; const c1 = el('i', 'c', a), c2 = el('i', 't', b); if (!game.over) (game.turn ? c2 : c1).classList.add('now'); $('score').replaceChildren(c1, c2); $('score-sub').textContent = game.over ? '' : game.turn ? 'Teal’s turn' : 'Coral’s turn'; say($('score-sub').textContent);
 }
 
 // ---------- pause ----------
