@@ -99,7 +99,7 @@ export class Game {
   parts(now) {
     const t = this.elapsed(now);
     if (this.cfg.mode === 'classic') return { base: this.found * 125000, miss: this.misses * 25000, time: Math.max(0, t - 10000) * 10, bonus: 0, t };
-    return { base: Math.round(1000000 / this.cfg.sets) * this.found, miss: this.slips * 30000, time: Math.max(0, t - 15000) * 5, bonus: this.bonus, t };
+    return { base: Math.round((1000000 * this.found) / this.cfg.sets), miss: this.slips * 30000, time: Math.max(0, t - 15000) * 5, bonus: this.bonus, t };
   }
   score(now) { const p = this.parts(now); return Math.max(0, Math.round(p.base + p.bonus - p.miss - p.time)); }
   // Best score still possible right now: what the original showed while you play.
@@ -107,7 +107,7 @@ export class Game {
 }
 
 export const STOPS = [
-  { id: 1, name: 'High Alps', motif: 1, sets: 6, limit: 60, stars: [2,0,25], peek: 2200, tint: '#5b2350', say: 'A gentle start. You get a peek first.' },
+  { id: 1, name: 'High Alps', motif: 1, sets: 6, limit: 60, stars: [2,0,25], peek: 2200, tint: '#5b2350', say: 'A gentle start. You get a peek at the cards, and one lantern: tap it to light up the whole board for a moment.' },
   { id: 2, name: 'Palm Cove', motif: 2, sets: 8, limit: 75, stars: [3,1,35], tint: '#8a3a22', say: 'Eight pairs. Same board as Classic.' },
   { id: 3, name: 'Miyajima', motif: 14, sets: 8, night: 2, limit: 75, stars: [3,1,36], tint: '#0c4f58', say: 'Day and night are different cards. Look twice.', twist: 'Day & night' },
   { id: 4, name: 'The Boardwalk', motif: 15, sets: 5, group: 3, limit: 85, stars: [3,1,38], tint: '#7a2f2a', say: 'Find three of a kind.', twist: 'Triples' },

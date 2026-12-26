@@ -179,7 +179,7 @@ async function finish(won) {
   const g = game, c = cfg; if (!g) return; cancelAnimationFrame(raf); clearTimeout(closeT); busy = true; document.body.classList.remove('low');
   store.games++; if (won) store.wins++; store.topStreak = Math.max(store.topStreak, g.bestStreak); save();
   if (won) { play('win'); buzz('win'); fx.rain(c.mode === 'classic' && g.misses < 4 ? 170 : 110); const order = [...g.cards].sort((a, b) => a.pos - b.pos); order.forEach((k, i) => setTimeout(() => { if (g === game) { board.cards[k.uid].classList.remove('done'); board.mark([k.uid], 'cheer', 600); } }, i * 30)); }
-  else { play('lose'); g.cards.filter((k) => !k.matched).forEach((k, i) => setTimeout(() => { if (g === game) board.up(k.uid); }, i * 40)); }
+  else { $('time').textContent = 0; $('ring').style.strokeDashoffset = 100; $('score-sub').textContent = ''; play('lose'); g.cards.filter((k) => !k.matched).forEach((k, i) => setTimeout(() => { if (g === game) board.up(k.uid); }, i * 40)); }
   await wait(won ? 900 : 1300); if (g !== game) return;
   c.duel ? duelResult(g) : won ? wonResult(g, c) : lostResult(g, c);
 }
@@ -209,7 +209,7 @@ function wonResult(g, c) {
 }
 function lostResult(g, c) {
   const left = c.sets - g.found;
-  openSheet((s) => { s.append(title('Time’s up'), el('p', 'lead', left === 1 ? 'One pair short. That close.' : `${g.found} of ${c.sets} found.`), el('p', 'hint', c.mode === 'classic' ? 'Scores count when the whole board is matched.' : 'The cards you had left are showing behind this.')); const row = el('div', 'actions'); row.append(again('Try again'), leave()); s.append(row); }, { cls: 'result' });
+  openSheet((s) => { s.append(title('Time’s up'), el('p', 'lead', left === 1 ? 'One pair short. That close.' : `${g.found} of ${c.sets} found.`), el('p', 'hint', c.mode === 'classic' ? 'Scores count when the whole board is matched.' : c.lanterns !== undefined ? 'Three matches in a row earns a lantern. Use it early.' : 'Same board, same cards. Try it again.')); const row = el('div', 'actions'); row.append(again('Try again'), leave()); s.append(row); }, { cls: 'result' });
 }
 function duelResult(g) {
   const [a, b] = g.points; drawTurn();
@@ -245,7 +245,7 @@ $('play-daily').addEventListener('click', () => {
 function briefing(st) {
   if (screen !== 'journey') show('journey');
   openSheet((s) => {
-    const pc = el('div', 'poster'); pc.style.backgroundImage = `url(${art(st.motif)})`; s.append(pc, title(st.name)); if (st.twist) s.append(el('p', 'twist', st.twist)); s.append(el('p', 'lead', st.say)); const [s2, s3, t3] = st.stars; const g = el('div', 'goals'); [[1, 'Finish the board'], [2, `${s2} slips or fewer`], [3, `${s3 === 0 ? 'No slips' : s3 === 1 ? '1 slip at most' : s3 + ' slips at most'}, under ${t3}s`]].forEach(([n, t]) => { const r = el('div', (store.stars[st.id] || 0) >= n ? 'got' : ''); for (let i = 0; i < n; i++) r.append(icon('star')); r.append(el('span', '', t)); g.append(r); }); s.append(g, btn('Play', 'gold big', () => { closeSheet(true); begin(stopConfig(st)); }), btn('Not now', 'plain', () => closeSheet()));
+    const pc = el('div', 'poster'); pc.style.backgroundImage = `url(${art(st.motif)})`; s.append(pc, title(st.name)); if (st.twist) s.append(el('p', 'twist', st.twist)); s.append(el('p', 'lead', st.say)); const [s2, s3, t3] = st.stars; const g = el('div', 'goals'); [[1, 'Finish the board'], [2, `${s2} slips or fewer`], [3, `${s3 === 0 ? 'No slips' : s3 === 1 ? '1 slip at most' : s3 + ' slips at most'}, under ${t3}s`]].forEach(([n, t]) => { const r = el('div', (store.stars[st.id] || 0) >= n ? 'got' : ''); for (let i = 0; i < n; i++) r.append(icon('star')); r.append(el('span', '', t)); g.append(r); }); s.append(g, el('p', 'hint', 'A slip is a miss on a card you’d already seen.'), btn('Play', 'gold big', () => { closeSheet(true); begin(stopConfig(st)); }), btn('Not now', 'plain', () => closeSheet()));
   }, { cls: 'brief', onClose: () => {} });
 }
 $('open-journey').addEventListener('click', () => { play('tap'); show('journey'); });
