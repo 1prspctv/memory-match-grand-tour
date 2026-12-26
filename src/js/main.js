@@ -130,7 +130,7 @@ function onMatch(g, e) {
     e.uids.forEach((u) => { const [x, y] = board.center(u); fx.burst(x, y, Math.min(5, e.streak)); });
     e.uids.forEach((u) => board.label(g.cards[u], true)); say(`${board.title(g.cards[e.uids[0]])} matched. ${g.found} of ${cfg.sets}.`);
     setTimeout(() => { if (my === token) { board.mark(e.uids, 'done'); fly(e); } }, 380);
-    if (cfg.duel) drawTurn(); else streakUI(e.streak); if (e.lantern) { play('earn'); lanternUI(true); toast('Three in a row. You earned a lantern.'); }
+    if (cfg.duel) drawTurn(); else streakUI(e.streak); if (e.lantern) { play('earn'); lanternUI(true); $('streak').textContent = `${e.streak} in a row, lantern earned`; }
   }, 210);
 }
 function onMiss(g, e) {
@@ -138,7 +138,7 @@ function onMiss(g, e) {
   closeT = setTimeout(() => { if (my !== token) return; const p = g.settle(now()); if (p) { p.forEach((u) => board.up(u, false)); play('close'); } }, 800);
   if (cfg.duel) { setTimeout(() => { if (my === token) { play('turn'); drawTurn(); } }, 700); } else streakUI(0, e.slip);
 }
-function onGust(e) { play('gust'); fx.wind(); toast('A gust! Two cards swapped.'); board.mark(e.uids, 'gust', 950); setTimeout(() => { if (game) { board.layout(); board.labels(); } }, 160); }
+function onGust(e) { play('gust'); fx.wind(); { const s = $('streak'); s.className = 'streak free'; s.textContent = 'A gust! Two cards swapped.'; say('A gust swapped two cards.'); } board.mark(e.uids, 'gust', 950); setTimeout(() => { if (game) { board.layout(); board.labels(); } }, 160); }
 function streakUI(n, slip) {
   const s = $('streak'); s.className = 'streak'; void s.offsetWidth;
   if (n >= 2) { s.textContent = `${n} in a row`; s.classList.add('hot'); s.style.setProperty('--n', Math.min(n, 6)); }

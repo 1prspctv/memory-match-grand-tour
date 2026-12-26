@@ -27,10 +27,10 @@ export class Board {
   layout() {
     if (!this.game) return; const n = this.game.cards.length, W = this.el.clientWidth, H = this.el.clientHeight; if (!W || !H) return;
     const gap = Math.max(7, Math.min(14, W * .02)); let best = null; const fixed = this.game.cfg.cols;
-    for (let c = fixed || 3; c <= (fixed || 8); c++) { const r = Math.ceil(n / c); if (n % c && !fixed) continue; const w = Math.min((W - gap * (c - 1)) / c, ((H - gap * (r - 1)) / r) * .75, 168); if (!best || w > best.w + .5) best = { w, c, r }; }
+    for (let c = fixed || 3; c <= (fixed || 8); c++) { const r = Math.ceil(n / c); const w = Math.min((W - gap * (c - 1)) / c, ((H - gap * (r - 1)) / r) * .75, 168), full = n % c === 0, v = w * (full ? 1 : .92); if (!best || v > best.v + .5) best = { w, c, r, v }; }
     const { w, c, r } = best, h = w / .75; this.cols = c; this.w = w; this.h = h;
     const ox = (W - (w * c + gap * (c - 1))) / 2, oy = (H - (h * r + gap * (r - 1))) / 2;
-    this.game.cards.forEach((k) => { const x = ox + (k.pos % c) * (w + gap), y = oy + Math.floor(k.pos / c) * (h + gap), s = this.cards[k.uid].style; s.setProperty('--x', x + 'px'); s.setProperty('--y', y + 'px'); s.width = w + 'px'; s.height = h + 'px'; });
+    this.game.cards.forEach((k) => { const row = Math.floor(k.pos / c), short = row === r - 1 && n % c ? ((c - n % c) * (w + gap)) / 2 : 0, x = ox + short + (k.pos % c) * (w + gap), y = oy + row * (h + gap), s = this.cards[k.uid].style; s.setProperty('--x', x + 'px'); s.setProperty('--y', y + 'px'); s.width = w + 'px'; s.height = h + 'px'; });
     this.el.style.setProperty('--w', w + 'px');
   }
   labels() { this.game.cards.forEach((c) => this.label(c)); }
