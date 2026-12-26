@@ -1,0 +1,9 @@
+// The score queue: nothing lost offline, nothing posted twice.
+import test from 'node:test'; import assert from 'node:assert/strict';
+globalThis.__LAB__ = false; const mem = {}; globalThis.localStorage = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } };
+const { queueScore, flush, BOARDS } = await import('../src/js/net.js'); const { store } = await import('../src/js/store.js');
+let mode = 'down'; const sent = []; globalThis.fetch = async (u, o) => { if (mode === 'down') throw new Error('offline'); if (mode === '500') return { ok: false, status: 500 }; sent.push(...JSON.parse(o.body)); return mode === 'dup' ? { ok: false, status: 409 } : { ok: true, status: 201 }; };
+test('offline keeps the score, on this device, with its ids', async () => { queueScore(['today', 'alltime'], 'A name longer than twenty letters', 812345, { time: 20000, wrong: 4 }); assert.equal(await flush(), false); assert.equal(JSON.parse(mem['mm-tour-v1']).queue.length, 1); mode = '500'; assert.equal(await flush(), false); assert.equal(store.queue.length, 1); });
+test('back online: both boards in one request, then the queue is empty', async () => { mode = 'up'; const [a, b] = await Promise.all([flush(), flush()]); assert.ok(a && b); assert.equal(sent.length, 2); assert.deepEqual(sent.map((r) => r.game_id), [BOARDS.today, BOARDS.alltime]); assert.notEqual(sent[0].id, sent[1].id); assert.equal(sent[0].player_name.length, 20); assert.equal(store.queue.length, 0); });
+test('a repeat of a saved score counts as saved', async () => { mode = 'dup'; queueScore(['deal'], 'J', 5, {}); assert.equal(await flush(), true); assert.equal(store.queue.length, 0); });
+test('never writes to the original boards', () => { for (const id of Object.values(BOARDS)) assert.ok(id.startsWith('memory-tour-')); });

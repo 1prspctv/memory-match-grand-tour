@@ -16,13 +16,14 @@ const say = (t) => { $('live').textContent = t; };
 const secs = (ms) => (ms / 1000).toFixed(1) + 's';
 
 // ---------- screens ----------
-let screen = 'home';
+let screen = '';
 function show(id) {
+  const first = !screen;
   if (screen === 'game' && id !== 'game') stopGame();
   screen = id; document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== id; });
   document.body.dataset.screen = id; closeSheet(true); if (id !== 'game') document.body.style.removeProperty('--tint');
   if (id === 'home') drawHome(); if (id === 'journey') drawJourney(); if (id === 'passport') drawPassport(); if (id === 'boards') drawBoards();
-  if (id !== 'game') $(id).querySelector('[data-home], #play-classic')?.focus({ preventScroll: true });
+  if (id !== 'game' && !first) $(id).querySelector('[data-home], #play-classic')?.focus({ preventScroll: true });
 }
 document.querySelectorAll('[data-home]').forEach((b) => b.addEventListener('click', () => { play('tap'); show('home'); }));
 

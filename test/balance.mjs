@@ -34,3 +34,7 @@ if (process.argv[1].endsWith('balance.mjs')) {
     console.log(row);
   }
 }
+if (process.argv[1].endsWith('balance.mjs')) {
+  const { starsFor } = await import('../src/js/engine.js'); console.log('\nstars (1/2/3 %) and time-outs per skill');
+  for (const s of STOPS) { let row = `${s.id} ${s.name}`.padEnd(20); for (const [k, sk] of Object.entries(SKILLS)) { const r = rng(11), n = [0, 0, 0, 0]; for (let i = 0; i < 300; i++) { const g = play(stopConfig(s), sk, r); n[g.lost ? 0 : starsFor(s, g.slips, g.frozen)]++; } row += `| ${k} ${n.slice(1).map((x) => Math.round(x / 3)).join('/')} lost ${Math.round(n[0] / 3)} `; } console.log(row); }
+}
