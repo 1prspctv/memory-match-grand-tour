@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>seed</title><pre id=o style="white-space:pre-wrap">working</pre><script type=module>
+const o=document.getElementById('o'),U='https://olmqngeqmtkwcxnukpuv.supabase.co/rest/v1/leaderboards',K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9sbXFuZ2VxbXRrd2N4bnVrcHV2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc4MzQzOTYsImV4cCI6MjA4MzQxMDM5Nn0.VGc6a7uiGtZN_ZgWu9ritsj60H0Kt-Pn6mgdcmri_Yo',H={apikey:K,Authorization:'Bearer '+K};
+const get=async(id,x='')=>{let all=[];for(let i=0;;i+=1000){const r=await fetch(`${U}?select=*&game_id=eq.${id}&order=score.desc,created_at.asc,id.asc&limit=1000&offset=${i}${x}`,{headers:H});if(!r.ok)throw Error(id+r.status);const j=await r.json();all=all.concat(j);if(j.length<1000)return all}};
+const day='&created_at=gte.'+new Date().toISOString().slice(0,10)+'T00:00:00Z',flip=(id)=>id.slice(0,-1)+(parseInt(id.slice(-1),16)^1).toString(16);
+const run=new URLSearchParams(location.search).get('run');let out='';
+try{for(const [a,b,x] of [['memory-free-alltime','memory-tour-alltime',''],['memory-free-daily','memory-tour-daily',day]]){
+ const src=await get(a,x);
+ if(run==='1'){const rows=src.map(r=>({id:flip(r.id),game_id:b,player_name:r.player_name,score:r.score,metadata:{...r.metadata,from:'original'},created_at:r.created_at}));const have=await get(b,x);const need=rows.filter(r=>!have.some(h=>h.id===r.id));out+=`need ${need.length}\n`;for(let k=0;k<need.length;k+=200){const part=need.slice(k,k+200);const p=await fetch(U,{method:'POST',headers:{...H,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(part)});out+=`insert ${b}: ${p.status} ${p.ok?'':await p.text()}\n`}}
+ const dst=await get(b,x);out+=`\n${a} -> ${b}: ${src.length} source, ${dst.length} in copy\n`;let same=0,miss=0,diff=0;const M=new Map(dst.map(z=>[z.id,z]));src.forEach(r=>{const d=M.get(flip(r.id));if(!d)miss++;else if(d.player_name===r.player_name&&d.score===r.score&&d.created_at===r.created_at)same++;else diff++});out+=`same ${same}, missing ${miss}, different ${diff}, extra in copy ${dst.length-same-diff}
+source total ${src.reduce((t,r)=>t+r.score,0)}, copy total ${dst.reduce((t,r)=>t+r.score,0)}, newest source ${src.map(r=>r.created_at).sort().pop()}
+`}
+}catch(e){out+='ERR '+e}o.textContent=out;
+</script>
