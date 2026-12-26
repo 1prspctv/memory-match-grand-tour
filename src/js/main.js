@@ -221,7 +221,7 @@ function duelResult(g) {
 }
 async function saveScore(slot, c, sc, meta) {
   if (sc <= 0) return;
-  if (!store.name) { slot.append(el('p', 'hint', 'Put this score on the leaderboard?')); const f = el('form', 'inline'), i = el('input'); i.maxLength = 20; i.placeholder = 'Your name'; i.autocomplete = 'nickname'; i.setAttribute('aria-label', 'Your name'); i.enterKeyHint = 'done'; const b = el('button', 'btn coral', 'Save'); f.append(i, b); f.addEventListener('submit', (e) => { e.preventDefault(); const v = i.value.trim(); if (!v) { i.focus(); return; } store.name = v; save(); slot.replaceChildren(); saveScore(slot, c, sc, meta); }); slot.append(f); return; }
+  if (!store.name) { const ask = el('p', 'hint', 'Put this score on the leaderboard?'); slot.append(ask); net.rankOf(c.mode === 'classic' ? 'alltime' : 'deal', sc).then((r) => { if (r <= 20) { ask.className = 'tip'; ask.textContent = c.mode === 'classic' ? `That’s #${r} all-time. Put your name on it?` : `That’s #${r} on today’s deal. Put your name on it?`; } }).catch(() => {}); const f = el('form', 'inline'), i = el('input'); i.maxLength = 20; i.placeholder = 'Your name'; i.autocomplete = 'nickname'; i.setAttribute('aria-label', 'Your name'); i.enterKeyHint = 'done'; const b = el('button', 'btn coral', 'Save'); f.append(i, b); f.addEventListener('submit', (e) => { e.preventDefault(); const v = i.value.trim(); if (!v) { i.focus(); return; } store.name = v; save(); slot.replaceChildren(); saveScore(slot, c, sc, meta); }); slot.append(f); return; }
   const boards = c.mode === 'classic' ? ['today', 'alltime'] : ['deal']; const p = el('p', 'hint', 'Saving your score'); slot.append(p); net.queueScore(boards, store.name, sc, meta); const ok = await net.flush();
   if (!ok) { p.textContent = 'You’re offline. Your score is safe on this device and will post when you’re back.'; return; }
   play('stamp');
@@ -293,3 +293,5 @@ addEventListener('dblclick', (e) => e.preventDefault());
 net.flush(); show('home');
 (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => Object.keys(CARD_INFO).forEach((m) => { new Image().src = art(m); }));
 if (__LAB__) import('./lab.js').then((m) => m.default({ get game() { return game; }, get busy() { return busy; }, get cfg() { return cfg; }, tap, store, save, begin, finish, show, stopConfig, STOPS, CLASSIC, briefing, pause, drawHome }));
+
+if (!__LAB__ && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); // play with no signal
