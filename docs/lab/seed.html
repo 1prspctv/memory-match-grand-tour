@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>seed</title><pre id=o style="white-space:pre-wrap">working</pre><script type=module>
+const o=document.getElementById('o'),U='https://olmqngeqmtkwcxnukpuv.supabase.co/rest/v1/leaderboards',K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9sbXFuZ2VxbXRrd2N4bnVrcHV2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc4MzQzOTYsImV4cCI6MjA4MzQxMDM5Nn0.VGc6a7uiGtZN_ZgWu9ritsj60H0Kt-Pn6mgdcmri_Yo',H={apikey:K,Authorization:'Bearer '+K};
+const get=async(id,x='')=>{const r=await fetch(`${U}?select=*&game_id=eq.${id}&order=score.desc,created_at.asc&limit=10${x}`,{headers:H});if(!r.ok)throw Error(id+r.status);return r.json()};
+const day='&created_at=gte.'+new Date().toISOString().slice(0,10)+'T00:00:00Z',flip=(id)=>id.slice(0,-1)+(parseInt(id.slice(-1),16)^1).toString(16);
+const run=new URLSearchParams(location.search).get('run');let out='';
+try{for(const [a,b,x] of [['memory-free-alltime','memory-tour-alltime',''],['memory-free-daily','memory-tour-daily',day]]){
+ const src=await get(a,x);
+ if(run==='1'){const rows=src.map(r=>({id:flip(r.id),game_id:b,player_name:r.player_name,score:r.score,metadata:{...r.metadata,from:'original'},created_at:r.created_at}));const have=await get(b,x);const need=rows.filter(r=>!have.some(h=>h.id===r.id));if(need.length){const p=await fetch(U,{method:'POST',headers:{...H,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(need)});out+=`insert ${b}: ${p.status} ${p.ok?'':await p.text()}\n`}}
+ const dst=await get(b,x);out+=`\n${a} -> ${b}: ${src.length} source, ${dst.length} in copy\n`;src.forEach((r,i)=>{const d=dst.find(z=>z.id===flip(r.id));out+=`${i+1}. ${r.player_name} ${r.score} ${r.created_at} | ${d?`${d.player_name} ${d.score} ${d.created_at}`:'missing'} ${d&&d.player_name===r.player_name&&d.score===r.score&&d.created_at===r.created_at?'SAME':'DIFF'}\n`})}
+}catch(e){out+='ERR '+e}o.textContent=out;
+</script>

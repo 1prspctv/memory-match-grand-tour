@@ -62,14 +62,14 @@ body[data-screen=game] .rays,body.still .rays{animation-play-state:paused}
 .clock{position:relative;width:52px;height:52px;display:grid;place-items:center}.clock svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);stroke-width:4.5}.clock circle{stroke:#0005}.clock #ring{stroke:var(--gold);stroke-dasharray:100;transition:stroke-dashoffset 1s linear}.clock b{font-size:17px;font-variant-numeric:tabular-nums}
 .low .clock{animation:thump 1s infinite}.low #ring{stroke:var(--coral)}.low .clock b{color:var(--gold)}@keyframes thump{0%{transform:scale(1.18)}40%{transform:none}}
 .tray{display:flex;justify-content:center;gap:5px;width:100%;max-width:520px;flex:none;height:32px}
-.tray i{height:100%;aspect-ratio:3/4;border-radius:3px;border:1.5px dashed #FFF1D666;background:center/cover}.tray .in{border:0;animation:stamp .3s var(--spring)}.tray .p0{box-shadow:0 0 0 2.5px var(--coral)}.tray .p1{box-shadow:0 0 0 2.5px var(--sky)}@keyframes stamp{from{transform:scale(1.8)}}
+.tray i{height:100%;aspect-ratio:3/4;border-radius:3px;border:1.5px dashed #FFF1D666;background:center/cover}.tray .in{border:0;animation:stamp .3s var(--spring)}.tray .p0{box-shadow:0 0 0 2.5px var(--coral)}.tray .p1{box-shadow:0 0 0 2.5px var(--sky)}@keyframes stamp{from{transform:scale(1.5)}}
 .board{position:relative;flex:1;width:100%;max-width:1080px;min-height:0;touch-action:none;perspective:1400px}
-.card{position:absolute;left:0;top:0;transform:translate3d(var(--x),var(--y),0);transition:transform .55s var(--out),opacity .25s;border-radius:9%/6.75%}
-.card.dealt{transform:translate3d(calc(50vw - var(--w)),100vh,0) rotate(20deg);opacity:0;transition:none}
-.card:not(.dealt){transition:transform .42s cubic-bezier(.2,1.1,.4,1),opacity .2s}
+.card{position:absolute;left:0;top:0;translate:var(--x) var(--y);will-change:translate;border-radius:9%/6.75%}
+.card.dealt{translate:calc(50vw - var(--w)) 90vh;rotate:20deg;opacity:0;transition:none}
+.card:not(.dealt){transition:translate .42s cubic-bezier(.2,1.1,.4,1),rotate .42s,opacity .2s}
 .card:focus-visible{outline-offset:2px;z-index:3}
 .inner,.face,.shade{position:absolute;inset:0;border-radius:inherit}
-.shade{background:#0006;transform:translateY(5%);transition:transform .25s,opacity .25s}
+.shade{background:#0004;transform:translateY(5%);transition:transform .25s,opacity .25s}
 .inner{transform-style:preserve-3d;transition:transform .34s cubic-bezier(.3,1.25,.5,1)}
 .face{background:var(--cream) center/100% 100%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .back{background-image:var(--back)}.front{transform:rotateY(180deg)}
@@ -77,14 +77,14 @@ body[data-screen=game] .rays,body.still .rays{animation-play-state:paused}
 .up{z-index:2}
 @media(hover:hover){.card:not(.up):not(.done):hover .inner{transform:translateZ(16px) rotateX(5deg)}}
 .pop{z-index:4;animation:pop .5s var(--out)}@keyframes pop{30%{scale:1.16;rotate:-3deg}60%{scale:.98;rotate:2deg}}
-.shake .front{box-shadow:0 0 0 4px var(--coral)}.shake{animation:shake .38s}@keyframes shake{20%{translate:-7px}40%{translate:6px}60%{translate:-4px}80%{translate:3px}}
+.shake .front{box-shadow:0 0 0 4px var(--coral)}.shake{animation:shake .38s}@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 .done{opacity:.26;cursor:default;scale:.93}.card.done{transition:opacity .4s,scale .4s}.done .shade{opacity:0}
-.gust{z-index:5;animation:gust .9s}.gust .back{box-shadow:0 0 0 4px var(--gold)}.card.gust{transition:transform .75s cubic-bezier(.5,0,.2,1)}@keyframes gust{40%{scale:1.2;rotate:8deg}}
-.cheer{animation:cheer .55s var(--out)}@keyframes cheer{40%{translate:0 -16px;scale:1.06}}
+.gust{z-index:5;animation:gust .9s}.gust .back{box-shadow:0 0 0 4px var(--gold)}.card.gust{transition:translate .75s cubic-bezier(.5,0,.2,1)}@keyframes gust{40%{scale:1.2;rotate:8deg}}
+.cheer{animation:cheer .55s var(--out)}@keyframes cheer{40%{transform:translateY(-16px);scale:1.06}}
 .board.glow{filter:drop-shadow(0 0 22px #FFC23C99)}.board.hide{visibility:hidden}
 .flyer{position:fixed;z-index:30;border-radius:8px;background:center/100% 100%;transform-origin:0 0;pointer-events:none}
-.dock{display:flex;align-items:center;justify-content:center;gap:14px;min-height:46px;flex:none;width:100%}
-.streak{font-weight:800;font-size:16px;text-align:center}.streak.hot{font:400 calc(17px + var(--n)*1.6px) Bungee;color:var(--gold);animation:stamp .3s var(--spring)}.streak.slip{color:var(--pink)}.streak.free{color:var(--mint)}
+.dock{display:flex;align-items:center;justify-content:center;gap:18px;max-width:560px;min-height:46px;flex:none;width:100%}
+.streak{font-weight:800;font-size:16px;text-align:center}.streak.hot{font:400 calc(15px + var(--n)*1px)/1 Bungee;color:var(--gold);animation:stamp .3s var(--spring)}.streak.slip{color:var(--pink)}.streak.free{color:var(--mint)}
 .lantern{display:flex;align-items:center;gap:7px;height:46px;padding:0 14px;border-radius:23px;background:var(--gold);color:var(--ink);font-weight:800;box-shadow:0 4px 0 #B87A0C}.lantern:disabled{background:#0004;color:var(--cream);box-shadow:none;opacity:.75}.lantern b{min-width:1ch}.lantern.pop{animation:pop .5s}
 [data-turn="0"] .score b{text-shadow:none}[data-turn] .score small{font-size:15px}[data-turn="0"] .score small{color:var(--pink)}[data-turn="1"] .score small{color:var(--mint)}
 

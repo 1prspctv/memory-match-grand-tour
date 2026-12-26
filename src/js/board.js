@@ -1,7 +1,8 @@
 // Draws a Game on screen and turns touches into flips.
 import { CARD_INFO } from './cards.js';
 const $ = (t, c) => { const e = document.createElement(t); if (c) e.className = c; return e; };
-export const art = (motif, night) => `img/${CARD_INFO[motif].key}${night ? '-n' : ''}.webp`;
+export const pic = (f) => new URL(`img/${f}.webp`, document.baseURI).href;
+export const art = (motif, night) => pic(CARD_INFO[motif].key + (night ? '-n' : ''));
 export class Board {
   constructor(el, onFlip) {
     this.el = el; this.onFlip = onFlip; this.cards = [];
@@ -14,13 +15,13 @@ export class Board {
     new ResizeObserver(() => this.layout()).observe(el);
   }
   async load(game, back) {
-    this.game = game; this.el.replaceChildren(); this.el.style.setProperty('--back', `url(img/back-${back}.webp)`);
+    this.game = game; this.el.replaceChildren(); this.el.style.setProperty('--back', `url(${pic('back-' + back)})`);
     this.cards = game.cards.map((c) => {
       const b = $('button', 'card dealt'); b.type = 'button'; b.dataset.uid = c.uid;
       const i = $('span', 'inner'), f = $('span', 'face front'), k = $('span', 'face back'); f.style.backgroundImage = `url(${art(c.motif, c.night)})`; i.append(k, f); b.append($('span', 'shade'), i); this.el.append(b); return b;
     });
     this.layout(); this.labels();
-    const srcs = [...new Set(game.cards.map((c) => art(c.motif, c.night))), `img/back-${back}.webp`];
+    const srcs = [...new Set(game.cards.map((c) => art(c.motif, c.night))), pic('back-' + back)];
     await Promise.race([Promise.all(srcs.map((s) => { const im = new Image(); im.src = s; return im.decode().catch(() => {}); })), new Promise((r) => setTimeout(r, 4000))]);
   }
   layout() {
