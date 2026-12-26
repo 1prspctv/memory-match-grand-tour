@@ -2,7 +2,7 @@
 export default function lab(mm) {
   const q = new URLSearchParams(location.search); window.mm = mm;
   if (q.has('name')) { mm.store.name = q.get('name'); }
-  if (q.has('stars')) { for (let i = 1; i <= +q.get('stars'); i++) mm.store.stars[i] = 1 + (i % 3); for (let i = 1; i <= 17; i++) mm.store.seen[i] = i; mm.store.taught = true; }
+  if (q.has('stars')) { mm.store.stars = {}; for (let i = 1; i <= +q.get('stars'); i++) mm.store.stars[i] = 1 + (i % 3); for (let i = 1; i <= 17; i++) mm.store.seen[i] = i; mm.store.taught = true; }
   if (q.has('limit')) mm.CLASSIC.limit = +q.get('limit') * 1000;
   const go = q.get('go'); if (q.has('click')) setTimeout(() => q.get('click').split(',').forEach((i) => document.getElementById(i).click()), 300); if (go === 'classic') mm.begin(mm.CLASSIC); else if (go === 'duel') document.getElementById('play-duel').click(); else if (go?.startsWith('stop')) mm.begin(mm.stopConfig(mm.STOPS[+go.slice(4) - 1])); else if (go?.startsWith('brief')) mm.briefing(mm.STOPS[+go.slice(5) - 1]); else if (go) mm.show(go);
   if (q.get('test') === 'stress') stress(mm); if (q.get('test') === 'audio') sound();

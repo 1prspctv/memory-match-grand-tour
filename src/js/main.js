@@ -22,6 +22,7 @@ function show(id) {
   screen = id; document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== id; });
   document.body.dataset.screen = id; closeSheet(true); if (id !== 'game') document.body.style.removeProperty('--tint');
   if (id === 'home') drawHome(); if (id === 'journey') drawJourney(); if (id === 'passport') drawPassport(); if (id === 'boards') drawBoards();
+  if (id !== 'game') $(id).querySelector('[data-home], #play-classic')?.focus({ preventScroll: true });
 }
 document.querySelectorAll('[data-home]').forEach((b) => b.addEventListener('click', () => { play('tap'); show('home'); }));
 
@@ -91,7 +92,7 @@ async function begin(c, seed) {
   const quick = fx.calm(); g.cards.forEach((k, i) => setTimeout(() => { if (my !== token) return; board.cards[k.uid].classList.remove('dealt'); play('deal', i); }, quick ? 0 : 60 + i * 34));
   await wait(quick ? 150 : 60 + g.cards.length * 34 + 260); if (my !== token) return;
   if (c.peek) { say('Take a look. Cards turn over in a moment.'); g.cards.forEach((k) => board.up(k.uid)); await wait(c.peek); if (my !== token) return; g.cards.forEach((k) => board.up(k.uid, false)); await wait(260); if (my !== token) return; }
-  busy = false; g.start(now()); if (document.hidden) pause(); else loop();
+  busy = false; g.start(now()); if ($('sheet').hidden) board.cards[g.cards.find((k) => k.pos === 0).uid].focus({ preventScroll: true }); if (document.hidden) pause(); else loop();
   if (!store.taught) { $('streak').textContent = 'Flip two cards. Find the pair.'; } say('Go');
 }
 function loop() {
@@ -188,6 +189,7 @@ function countUp(node, to, ms = 900) { if (fx.calm()) { node.textContent = fmt(t
 const again = (label = 'Play again') => btn(label, 'gold big', () => { closeSheet(true); runner(); });
 const leave = () => btn(cfg.mode === 'journey' ? 'Back to the map' : 'Home', 'plain', () => show(cfg.mode === 'journey' ? 'journey' : 'home'));
 
+function slipText(m, n) { return n === 0 ? (m === 1 ? 'That miss was a first look. Your memory was perfect.' : 'Every miss was a first look. Your memory was perfect.') : n === m ? (n === 1 ? 'You’d already seen that one.' : 'You’d already seen all of those.') : `${n} of those ${n === 1 ? 'was a card' : 'were cards'} you’d already seen. The rest was luck.`; }
 function wonResult(g, c) {
   const p = g.parts(0), sc = g.score(0), errs = c.mode === 'classic' ? g.misses : g.slips; const bestKey = c.mode === 'journey' ? 'stop' + c.stop : c.mode, old = store.best[bestKey] || 0, pb = sc > old; if (pb) store.best[bestKey] = sc;
   let stars = 0, day = null;
@@ -201,7 +203,7 @@ function wonResult(g, c) {
     const big = el('div', 'total'), n = el('b', '', '0'); big.append(n); if (pb && old) big.append(el('i', 'badge', 'New best')); s.append(big); countUp(n, sc);
     const b = el('div', 'lines'); b.append(line(`Time, ${secs(p.t)}`, p.time ? '-' + fmt(p.time) : 'Free', p.time ? '' : 'good')); if (c.mode === 'classic') b.append(line(g.misses === 1 ? '1 miss' : `${g.misses} misses`, p.miss ? '-' + fmt(p.miss) : 'Perfect', p.miss ? '' : 'good')); else { b.append(line(g.slips === 1 ? '1 slip' : `${g.slips} slips`, p.miss ? '-' + fmt(p.miss) : 'Perfect', p.miss ? '' : 'good')); if (p.bonus) b.append(line('Streak bonus', '+' + fmt(p.bonus), 'good')); } s.append(b);
     if (c.mode === 'journey') { const [s2, s3, t3] = STOPS[c.stop - 1].stars; if (stars < 3) s.append(el('p', 'tip', stars === 1 ? `Two stars: ${s2} slips or fewer.` : `Three stars: ${s3 === 0 ? 'no slips' : s3 === 1 ? '1 slip at most' : s3 + ' slips at most'}, under ${t3} seconds.`)); const u = BACK_INFO.find((x) => x.stars > before && x.stars <= after); if (u) s.append(el('p', 'unlock', `New card back: ${u.name}. It’s in your Passport.`)); }
-    const slot = el('div', 'rank'); if (c.mode !== 'journey') { s.append(slot); if (c.mode === 'daily' && !day) slot.append(el('p', 'hint', 'Practice run. Your first try today is the one that counts.')); else saveScore(slot, c, sc, { time: Math.round(p.t), wrong: g.misses, slips: g.slips }); }
+    if (c.mode === 'classic' && g.misses) s.append(el('p', 'tip', slipText(g.misses, g.slips))); const slot = el('div', 'rank'); if (c.mode !== 'journey') { s.append(slot); if (c.mode === 'daily' && !day) slot.append(el('p', 'hint', 'Practice run. Your first try today is the one that counts.')); else saveScore(slot, c, sc, { time: Math.round(p.t), wrong: g.misses, slips: g.slips }); }
     const row = el('div', 'actions');
     if (c.mode === 'journey' && c.stop < 12) { row.append(btn(`Next: ${STOPS[c.stop].name}`, 'gold big', () => { closeSheet(true); briefing(STOPS[c.stop]); }), btn('Play again', 'plain', () => { closeSheet(true); runner(); })); }
     else if (c.mode === 'daily') row.append(btn('Share result', 'gold big', shareDaily), btn('Practice again', 'plain', () => { closeSheet(true); runner(); })); else { if (c.mode === 'journey' && !hadLast) { fx.rain(200); row.append(btn('Share the trip', 'coral', () => shareText(`I finished the Grand Tour in Memory Match: 12 stops, ${after} of 36 stars.\nhttps://memory.medalkatz.com`))); } row.append(again()); }
@@ -279,6 +281,9 @@ async function drawBoards() {
     if (!rows.length) L.replaceChildren(el('li', 'empty', my === 'deal' ? 'Nobody has played today’s deal yet. Be first.' : 'No scores yet today. The top spot is open.')); N.textContent = my === 'alltime' ? 'Classic scores, old and new, on the same rules.' : `Starts fresh in about ${h} ${h === 1 ? 'hour' : 'hours'}.`;
   } catch { if (my !== tab) return; L.replaceChildren(el('li', 'empty', 'The leaderboard didn’t load. Check your connection.')); N.textContent = ''; const li = el('li', 'empty'); li.append(btn('Try again', 'plain', drawBoards)); L.append(li); }
 }
+
+// Keep the sheet above the on-screen keyboard.
+const vv = window.visualViewport; vv?.addEventListener('resize', () => { const k = Math.max(0, innerHeight - vv.height - vv.offsetTop); $('sheet').style.marginBottom = k > 80 ? k + 'px' : ''; });
 
 // ---------- go ----------
 for (const t of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(t, unlock, { capture: true, passive: true });
