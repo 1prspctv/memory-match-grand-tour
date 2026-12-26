@@ -193,9 +193,10 @@ function wonResult(g, c) {
   let stars = 0, day = null;
   if (c.mode === 'journey') { stars = starsFor(STOPS[c.stop - 1], g.slips, p.t); }
   if (c.mode === 'daily' && !store.daily[c.day]) { const y = dayKey(new Date(Date.parse(c.day + 'T12:00:00Z') - 864e5)); store.dayStreak = store.lastDay === y ? store.dayStreak + 1 : 1; store.lastDay = c.day; day = store.daily[c.day] = { score: sc, t: p.t, slips: g.slips, log: g.log.join('') }; for (const k of Object.keys(store.daily).sort().slice(0, -30)) delete store.daily[k]; }
-  const before = totalStars(); if (stars > (store.stars[c.stop] || 0)) store.stars[c.stop] = stars; const after = totalStars(); save();
+  const hadLast = !!store.stars[12], before = totalStars(); if (stars > (store.stars[c.stop] || 0)) store.stars[c.stop] = stars; const after = totalStars(); save();
   openSheet((s) => {
-    s.append(title(VERDICT.find(([n]) => errs <= n)[1]));
+    const finale = c.mode === 'journey' && c.stop === 12 && !hadLast;
+    s.append(title(finale ? 'Tour complete' : VERDICT.find(([n]) => errs <= n)[1])); if (finale) s.append(el('p', 'lead', `Twelve stops, ${after} of 36 stars. You’ve been around the world.`));
     if (stars) { const r = el('div', 'stars'); r.setAttribute('aria-label', `${stars} of 3 stars`); for (let i = 0; i < 3; i++) { const x = icon('star'); if (i < stars) setTimeout(() => { x.classList.add('on'); play('star', i); }, 350 + i * 320); r.append(x); } s.append(r); }
     const big = el('div', 'total'), n = el('b', '', '0'); big.append(n); if (pb && old) big.append(el('i', 'badge', 'New best')); s.append(big); countUp(n, sc);
     const b = el('div', 'lines'); b.append(line(`Time, ${secs(p.t)}`, p.time ? '-' + fmt(p.time) : 'Free', p.time ? '' : 'good')); if (c.mode === 'classic') b.append(line(g.misses === 1 ? '1 miss' : `${g.misses} misses`, p.miss ? '-' + fmt(p.miss) : 'Perfect', p.miss ? '' : 'good')); else { b.append(line(g.slips === 1 ? '1 slip' : `${g.slips} slips`, p.miss ? '-' + fmt(p.miss) : 'Perfect', p.miss ? '' : 'good')); if (p.bonus) b.append(line('Streak bonus', '+' + fmt(p.bonus), 'good')); } s.append(b);
@@ -203,7 +204,7 @@ function wonResult(g, c) {
     const slot = el('div', 'rank'); if (c.mode !== 'journey') { s.append(slot); if (c.mode === 'daily' && !day) slot.append(el('p', 'hint', 'Practice run. Your first try today is the one that counts.')); else saveScore(slot, c, sc, { time: Math.round(p.t), wrong: g.misses, slips: g.slips }); }
     const row = el('div', 'actions');
     if (c.mode === 'journey' && c.stop < 12) { row.append(btn(`Next: ${STOPS[c.stop].name}`, 'gold big', () => { closeSheet(true); briefing(STOPS[c.stop]); }), btn('Play again', 'plain', () => { closeSheet(true); runner(); })); }
-    else if (c.mode === 'daily') row.append(btn('Share result', 'gold big', shareDaily), btn('Practice again', 'plain', () => { closeSheet(true); runner(); })); else row.append(again());
+    else if (c.mode === 'daily') row.append(btn('Share result', 'gold big', shareDaily), btn('Practice again', 'plain', () => { closeSheet(true); runner(); })); else { if (c.mode === 'journey' && !hadLast) { fx.rain(200); row.append(btn('Share the trip', 'coral', () => shareText(`I finished the Grand Tour in Memory Match: 12 stops, ${after} of 36 stars.\nhttps://memory.medalkatz.com`))); } row.append(again()); }
     row.append(leave()); s.append(row);
   }, { cls: 'result' });
 }
@@ -227,6 +228,9 @@ async function saveScore(slot, c, sc, meta) {
 }
 async function shareDaily() {
   const d = store.daily[dayKey()]; if (!d) return; const text = `Memory Match Daily Deal #${dailyNumber(dayKey())}\n${fmt(d.score)} in ${secs(d.t)}, ${d.slips === 1 ? '1 slip' : d.slips + ' slips'}\n${[...d.log].map((x) => ({ h: '🟩', m: '⬜', s: '🟥' }[x])).join('').replace(/(\p{Emoji}{10})/gu, '$1\n').trim()}\nhttps://memory.medalkatz.com`;
+  shareText(text);
+}
+async function shareText(text) {
   try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('Copied. Paste it anywhere.'); } } catch { /* they closed the share sheet */ }
 }
 
