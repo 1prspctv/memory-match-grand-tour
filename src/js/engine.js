@@ -7,8 +7,8 @@ export function rng(seed) {
 export function hash(str) { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
 export function shuffle(list, rand) { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-// Motifs that change enough after dark to be fair lookalikes.
-export const NIGHT_SAFE = [1, 2, 6, 8, 9, 10, 12, 13, 14, 15, 16, 19, 20, 21, 22, 24];
+// Cards that can also turn up at night, as fair lookalikes. Not the sun or the moon.
+export const NIGHT_SAFE = [1, 2, 3, 8, 9, 10, 12, 13, 14, 15, 16, 19, 20, 21, 22, 24];
 
 const touching = (a, b, cols) => { const ra = Math.floor(a / cols), rb = Math.floor(b / cols), ca = a % cols, cb = b % cols; return (ra === rb && Math.abs(ca - cb) === 1) || (ca === cb && Math.abs(ra - rb) === 1); };
 

@@ -2,7 +2,10 @@
 import { CARD_INFO } from './cards.js';
 const $ = (t, c) => { const e = document.createElement(t); if (c) e.className = c; return e; };
 export const pic = (f) => new URL(`img/${f}.webp`, document.baseURI).href;
-export const art = (motif, night) => pic(CARD_INFO[motif].key + (night ? '-n' : ''));
+// The emoji is live text, so each device draws its own familiar set.
+export function face(el, motif, night) {
+  const f = $('span', night ? 'emo nt' : 'emo'), e = $('em'); f.setAttribute('aria-hidden', 'true'); f.style.setProperty('--c', CARD_INFO[motif].color); e.textContent = CARD_INFO[motif].emoji; f.append(e); el.append(f); return el;
+}
 export class Board {
   constructor(el, onFlip) {
     this.el = el; this.onFlip = onFlip; this.cards = [];
@@ -18,11 +21,10 @@ export class Board {
     this.game = game; this.el.replaceChildren(); this.el.style.setProperty('--back', `url(${pic('back-' + back)})`);
     this.cards = game.cards.map((c) => {
       const b = $('button', 'card dealt'); b.type = 'button'; b.dataset.uid = c.uid;
-      const i = $('span', 'inner'), f = $('span', 'face front'), k = $('span', 'face back'); f.style.backgroundImage = `url(${art(c.motif, c.night)})`; i.append(k, f); b.append($('span', 'shade'), i); this.el.append(b); return b;
+      const i = $('span', 'inner'), f = $('span', 'face front'), k = $('span', 'face back'); face(f, c.motif, c.night); i.append(k, f); b.append($('span', 'shade'), i); this.el.append(b); return b;
     });
     this.layout(); this.labels();
-    const srcs = [...new Set(game.cards.map((c) => art(c.motif, c.night))), pic('back-' + back)];
-    await Promise.race([Promise.all(srcs.map((s) => { const im = new Image(); im.src = s; return im.decode().catch(() => {}); })), new Promise((r) => setTimeout(r, 4000))]);
+    const im = new Image(); im.src = pic('back-' + back); await Promise.race([im.decode().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
   }
   layout() {
     if (!this.game) return; const n = this.game.cards.length, W = this.el.clientWidth, H = this.el.clientHeight; if (!W || !H) return;

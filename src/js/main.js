@@ -1,5 +1,5 @@
 import { Game, CLASSIC, STOPS, stopConfig, starsFor, dailyConfig, dailyNumber, dayKey, rng, hash } from './engine.js';
-import { Board, art, pic } from './board.js';
+import { Board, face, pic } from './board.js';
 import { CARD_INFO, BACK_INFO } from './cards.js';
 import { store, save, totalStars } from './store.js';
 import * as net from './net.js';
@@ -47,7 +47,7 @@ function drawHome() {
   $('passport-sub').textContent = `${Object.keys(store.seen).length} of 24 stamps`;
   const k = dayKey(), done = store.daily[k]; $('daily-sub').textContent = done ? `Done: ${fmt(done.score)}` : streakNow() ? `${streakNow()}-day streak` : 'One board, one shot';
   $('play-daily').classList.toggle('done', !!done);
-  if (!$('fan').children.length) for (const m of [14, 24, 1, 5, 19]) { const c = el('span', 'fcard'); const f = el('i'); f.style.backgroundImage = `url(${art(m)})`; c.append(f); $('fan').append(c); }
+  if (!$('fan').children.length) for (const m of [14, 24, 1, 5, 19]) { const c = el('span', 'fcard'); c.append(face(el('i'), m)); $('fan').append(c); }
   loadBeat();
 }
 async function loadBeat() {
@@ -154,10 +154,10 @@ $('lantern').addEventListener('click', async () => {
 });
 function drawTray() { const t = $('tray'); t.replaceChildren(...Array.from({ length: cfg.sets }, () => el('i'))); t.style.setProperty('--n', cfg.sets); }
 function fly(e) {
-  const slot = [...$('tray').children].find((x) => !x.className); if (!slot) return; const c = game.cards[e.uids[1]], url = `url(${art(c.motif, c.night)})`;
-  slot.className = cfg.duel ? 'p' + e.by : 'on'; const land = () => { slot.style.backgroundImage = url; slot.classList.add('in'); };
+  const slot = [...$('tray').children].find((x) => !x.className); if (!slot) return; const c = game.cards[e.uids[1]];
+  slot.className = cfg.duel ? 'p' + e.by : 'on'; const land = () => { face(slot, c.motif, c.night); slot.classList.add('in'); };
   if (fx.calm()) { land(); return; }
-  const a = board.cards[e.uids[1]].getBoundingClientRect(), b = slot.getBoundingClientRect(), f = el('div', 'flyer'); f.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;background-image:${url}`; document.body.append(f);
+  const a = board.cards[e.uids[1]].getBoundingClientRect(), b = slot.getBoundingClientRect(), f = el('div', 'flyer'); f.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`; face(f, c.motif, c.night); document.body.append(f);
   const sx = b.width / a.width; f.animate([{ transform: 'none' }, { transform: `translate(${(b.left - a.left) * .4}px,${(b.top - a.top) * .55 - 30}px) scale(${.6 + sx * .3}) rotate(-8deg)`, offset: .5 }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${sx})` }], { duration: 430, easing: 'cubic-bezier(.5,0,.3,1)' }).finished.then(land, land).then(() => f.remove());
 }
 function drawTurn() {
@@ -243,7 +243,7 @@ $('play-duel').addEventListener('click', () => begin({ mode: 'duel', duel: true,
 $('play-daily').addEventListener('click', () => {
   play('tap'); const k = dayKey(), d = store.daily[k], c = dailyConfig(k), go = () => { closeSheet(true); begin(c, hash('tour' + k)); };
   openSheet((s) => {
-    s.append(title(`Daily Deal #${dailyNumber(k)}`), el('p', 'lead', 'Ten pairs, dealt the same for everyone today.')); if (c.night) s.append(el('p', 'twist', 'Today: day and night versions are different cards.')); if (c.gust) s.append(el('p', 'twist', `Today: every ${c.gust === 3 ? 'third' : 'fourth'} miss, a gust swaps two cards.`));
+    s.append(title(`Daily Deal #${dailyNumber(k)}`), el('p', 'lead', 'Ten pairs, dealt the same for everyone today.')); if (c.night) s.append(el('p', 'twist', 'Today: the same emoji by day and by night are different cards.')); if (c.gust) s.append(el('p', 'twist', `Today: every ${c.gust === 3 ? 'third' : 'fourth'} miss, a gust swaps two cards.`));
     const h = Math.floor((864e5 - (Date.now() % 864e5)) / 36e5), m = Math.floor(((864e5 - (Date.now() % 864e5)) % 36e5) / 6e4);
     if (d) { s.append(line('Your score', fmt(d.score)), line('Next deal in', `${h}h ${m}m`), btn('Share result', 'gold big', shareDaily), btn('Practice this board', 'plain', go)); }
     else s.append(el('p', 'hint', 'Your first finish is the one that counts.'), btn('Deal me in', 'gold big', go)); s.append(btn('Not now', 'plain', () => closeSheet()));
@@ -252,20 +252,20 @@ $('play-daily').addEventListener('click', () => {
 function briefing(st) {
   if (screen !== 'journey') show('journey');
   openSheet((s) => {
-    const pc = el('div', 'poster'); pc.style.backgroundImage = `url(${art(st.motif)})`; s.append(pc, title(st.name)); if (st.twist) s.append(el('p', 'twist', st.twist)); s.append(el('p', 'lead', st.say)); const [s2, s3, t3] = st.stars; const g = el('div', 'goals'); [[1, 'Finish the board'], [2, `${s2} slips or fewer`], [3, `${s3 === 0 ? 'No slips' : s3 === 1 ? '1 slip at most' : s3 + ' slips at most'}, under ${t3}s`]].forEach(([n, t]) => { const r = el('div', (store.stars[st.id] || 0) >= n ? 'got' : ''); for (let i = 0; i < n; i++) r.append(icon('star')); r.append(el('span', '', t)); g.append(r); }); s.append(g, el('p', 'hint', 'A slip is a miss on a card you’d already seen.'), btn('Play', 'gold big', () => { closeSheet(true); begin(stopConfig(st)); }), btn('Not now', 'plain', () => closeSheet()));
+    s.append(face(el('div', 'poster'), st.motif), title(st.name)); if (st.twist) s.append(el('p', 'twist', st.twist)); s.append(el('p', 'lead', st.say)); const [s2, s3, t3] = st.stars; const g = el('div', 'goals'); [[1, 'Finish the board'], [2, `${s2} slips or fewer`], [3, `${s3 === 0 ? 'No slips' : s3 === 1 ? '1 slip at most' : s3 + ' slips at most'}, under ${t3}s`]].forEach(([n, t]) => { const r = el('div', (store.stars[st.id] || 0) >= n ? 'got' : ''); for (let i = 0; i < n; i++) r.append(icon('star')); r.append(el('span', '', t)); g.append(r); }); s.append(g, el('p', 'hint', 'A slip is a miss on a card you’d already seen.'), btn('Play', 'gold big', () => { closeSheet(true); begin(stopConfig(st)); }), btn('Not now', 'plain', () => closeSheet()));
   }, { cls: 'brief', onClose: () => {} });
 }
 $('open-journey').addEventListener('click', () => { play('tap'); show('journey'); });
 function drawJourney() {
   $('star-total').textContent = `${totalStars()}/36`; const next = STOPS.find((s) => !store.stars[s.id])?.id || 13; let here;
-  $('map').replaceChildren(...STOPS.map((s) => { const li = el('li', s.id === next ? 'next' : s.id < next ? 'past' : 'locked'), b = el('button', 'stop'); b.type = 'button'; b.disabled = s.id > next; const pc = el('span', 'pic'); pc.style.backgroundImage = `url(${art(s.motif)})`; if (s.id > next) pc.append(icon('lock')); const t = el('span', 'txt'); t.append(el('b', '', s.name), el('small', '', s.id > next ? `Finish ${STOPS[s.id - 2].name} first` : [`${s.sets} ${s.group === 3 ? 'triples' : 'pairs'}`, s.group === 3 ? '' : s.twist?.toLowerCase()].filter(Boolean).join(', '))); const r = el('span', 'mini'); for (let i = 1; i <= 3; i++) { const x = icon('star'); if ((store.stars[s.id] || 0) >= i) x.classList.add('on'); r.append(x); } if (s.id <= next) t.append(r); b.append(pc, t); b.setAttribute('aria-label', `${s.name}, ${s.id > next ? 'locked' : (store.stars[s.id] || 0) + ' of 3 stars'}`); b.addEventListener('click', () => { play('tap'); briefing(s); }); li.append(b); if (s.id === next) here = li; return li; }));
+  $('map').replaceChildren(...STOPS.map((s) => { const li = el('li', s.id === next ? 'next' : s.id < next ? 'past' : 'locked'), b = el('button', 'stop'); b.type = 'button'; b.disabled = s.id > next; const pc = el('span', 'pic'); face(pc, s.motif); if (s.id > next) pc.append(icon('lock')); const t = el('span', 'txt'); t.append(el('b', '', s.name), el('small', '', s.id > next ? `Finish ${STOPS[s.id - 2].name} first` : [`${s.sets} ${s.group === 3 ? 'triples' : 'pairs'}`, s.group === 3 ? '' : s.twist?.toLowerCase()].filter(Boolean).join(', '))); const r = el('span', 'mini'); for (let i = 1; i <= 3; i++) { const x = icon('star'); if ((store.stars[s.id] || 0) >= i) x.classList.add('on'); r.append(x); } if (s.id <= next) t.append(r); b.append(pc, t); b.setAttribute('aria-label', `${s.name}, ${s.id > next ? 'locked' : (store.stars[s.id] || 0) + ' of 3 stars'}`); b.addEventListener('click', () => { play('tap'); briefing(s); }); li.append(b); if (s.id === next) here = li; return li; }));
   here?.scrollIntoView({ block: 'center' });
 }
 $('open-passport').addEventListener('click', () => { play('tap'); show('passport'); });
 function drawPassport() {
   const got = Object.keys(store.seen).length; $('stamp-total').textContent = `${got}/24`;
   $('stats').replaceChildren(...[[fmt(store.best.classic || 0), 'Classic best'], [store.wins, 'Boards cleared'], [store.topStreak, 'Best streak'], [streakNow(), 'Daily streak']].map(([v, k]) => { const d = el('div'); d.append(el('b', '', v), el('span', '', k)); return d; }));
-  $('stamps').replaceChildren(...Object.entries(CARD_INFO).map(([id, c]) => { const n = store.seen[id], b = el('button', n ? 'stamp' : 'stamp none'); b.type = 'button'; b.disabled = !n; b.setAttribute('aria-label', n ? `${c.name}, matched ${n} times` : 'Not collected yet'); if (n) b.style.backgroundImage = `url(${art(id)})`; b.addEventListener('click', () => { play('tap'); openSheet((s) => { const p = el('div', 'poster xl'); p.style.backgroundImage = `url(${pic('xl/' + c.key)})`; s.append(p, title(c.name), el('p', 'twist', c.place), el('p', 'lead', c.say), el('p', 'hint', `Matched ${n} ${n === 1 ? 'time' : 'times'}`), btn('Close', 'plain', () => closeSheet())); }, { cls: 'brief', onClose: () => {} }); }); return b; }));
+  $('stamps').replaceChildren(...Object.entries(CARD_INFO).map(([id, c]) => { const n = store.seen[id], b = el('button', n ? 'stamp' : 'stamp none'); b.type = 'button'; b.disabled = !n; b.setAttribute('aria-label', n ? `${c.name}, matched ${n} times` : 'Not collected yet'); if (n) face(b, id); b.addEventListener('click', () => { play('tap'); openSheet((s) => { s.append(face(el('div', 'poster xl'), id), title(c.name), el('p', 'twist', c.place), el('p', 'lead', c.say), el('p', 'hint', `Matched ${n} ${n === 1 ? 'time' : 'times'}`), btn('Close', 'plain', () => closeSheet())); }, { cls: 'brief', onClose: () => {} }); }); return b; }));
   const st = totalStars(); $('backs').replaceChildren(...BACK_INFO.map((k) => { const open = st >= k.stars, b = el('button', 'bk' + (store.back === k.id ? ' sel' : '') + (open ? '' : ' none')); b.type = 'button'; b.disabled = !open; const p = el('span', 'pic'); p.style.backgroundImage = `url(${pic('back-' + k.id)})`; if (!open) p.append(icon('lock')); b.append(p, el('small', '', open ? k.name : `${k.stars} stars`)); b.setAttribute('aria-pressed', store.back === k.id); b.addEventListener('click', () => { store.back = k.id; save(); play('stamp'); drawPassport(); }); return b; }));
 }
 
@@ -291,7 +291,7 @@ for (const t of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListene
 addEventListener('contextmenu', (e) => { if (e.target.closest('.card,.fan')) e.preventDefault(); });
 addEventListener('dblclick', (e) => e.preventDefault());
 net.flush(); show('home');
-(window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => Object.keys(CARD_INFO).forEach((m) => { new Image().src = art(m); }));
+(window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => BACK_INFO.forEach((k) => { new Image().src = pic('back-' + k.id); }));
 if (__LAB__) import('./lab.js').then((m) => m.default({ get game() { return game; }, get busy() { return busy; }, get cfg() { return cfg; }, tap, store, save, begin, finish, show, stopConfig, STOPS, CLASSIC, briefing, pause, drawHome }));
 
 if (!__LAB__ && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); // play with no signal

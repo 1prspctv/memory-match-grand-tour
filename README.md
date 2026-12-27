@@ -9,8 +9,11 @@ The new version of Memory Match, live at https://memory.medalkatz.com. It is a s
 - `src/js/audio.js`, `fx.js`: sound, vibration and confetti, all made in code.
 - `src/js/net.js`: leaderboards. Scores that can't be sent wait on the device.
 - `src/style.css`, `src/index.html`: look and layout.
-- `art/cards.mjs`: the 24 posters, their night versions and the six card backs, drawn as SVG.
+- `src/js/cards.js`: the 24 cards. Change an emoji, its color, name or caption here.
+- `art/backs.mjs`: the six card backs, drawn as SVG.
 - `docs/`: the finished site. GitHub Pages serves this folder, so what is pushed here is live.
+
+The first version used drawn travel posters instead of emojis. They are kept at the tag `poster-cards`.
 
 ## Change something
 

@@ -1,14 +1,12 @@
 import { build } from 'esbuild'; import sharp from 'sharp'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
-import { CARDS, BACKS, INK, cardSVG } from './art/cards.mjs';
-const req = createRequire(import.meta.url), lab = process.argv.includes('--lab'), artToo = process.argv.includes('--art') || !fs.existsSync('docs/img/peak.webp');
-const NIGHT = new Set([1, 2, 6, 8, 9, 10, 12, 13, 14, 15, 16, 19, 20, 21, 22, 24]);
+import { BACKS, INK } from './art/backs.mjs';
+const req = createRequire(import.meta.url), lab = process.argv.includes('--lab'), artToo = process.argv.includes('--art') || !fs.existsSync('docs/img/back-compass.webp');
 const webp = (svg, w, out, q = 86) => sharp(Buffer.from(svg), { density: 72 * w / 300 * 1.5 }).resize(w).webp({ quality: q, smartSubsample: true }).toFile(out);
 const fdir = (p) => path.join(path.dirname(req.resolve(p + '/package.json')), 'files');
-fs.mkdirSync('docs/img/xl', { recursive: true }); fs.mkdirSync('docs/fonts', { recursive: true });
+fs.mkdirSync('docs/img', { recursive: true }); fs.mkdirSync('docs/fonts', { recursive: true });
 fs.copyFileSync(fdir('@fontsource/bungee') + '/bungee-latin-400-normal.woff2', 'docs/fonts/bungee.woff2');
 fs.copyFileSync(fdir('@fontsource-variable/dm-sans') + '/dm-sans-latin-wght-normal.woff2', 'docs/fonts/dmsans.woff2');
 if (artToo) {
-  for (const c of CARDS) { await webp(cardSVG(c), 360, `docs/img/${c.key}.webp`); await webp(cardSVG(c), 720, `docs/img/xl/${c.key}.webp`, 84); if (NIGHT.has(c.id)) await webp(cardSVG(c, true), 360, `docs/img/${c.key}-n.webp`); }
   for (const b of BACKS) await webp(b.svg(), 360, `docs/img/back-${b.id}.webp`);
   await import('./art/brand.mjs').then((m) => m.default(sharp));
 }
