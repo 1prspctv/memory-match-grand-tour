@@ -1,5 +1,5 @@
 // Newest version when there is a signal, the last one seen when there is not. Scores are never cached.
-const BOX = 'grand-tour-my59oiph', FILES = ["./","game.js?my59oiph","style.css?my59oiph","fonts/bungee.woff2","fonts/dmsans.woff2","img/back-baggage.webp","img/back-compass.webp","img/back-night.webp","img/back-royal.webp","img/back-sunburst.webp","img/back-waves.webp"];
+const BOX = 'grand-tour-my59v4nb', FILES = ["./","game.js?my59v4nb","style.css?my59v4nb","fonts/bungee.woff2","fonts/dmsans.woff2","img/back-baggage.webp","img/back-compass.webp","img/back-night.webp","img/back-royal.webp","img/back-sunburst.webp","img/back-waves.webp"];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(BOX).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== BOX).map((k) => caches.delete(k)))).then(() => clients.claim())));
 self.addEventListener('fetch', (e) => {
