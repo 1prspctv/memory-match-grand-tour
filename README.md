@@ -1,6 +1,6 @@
 # Memory Match: Grand Tour
 
-The new version of Memory Match, live at https://memory.medalkatz.com. It is a separate copy: the original game, its code and its scores are not touched. The original's code is still in this repository's history, at the tag `original-v2.0`.
+The new version of Memory Match, live at https://memory.medalkatz.com. It is a separate copy: the original game, its code and its scores are not touched. The original's code is still in this repository's history, at commit `e78ef60`.
 
 ## Where things are
 
@@ -13,7 +13,7 @@ The new version of Memory Match, live at https://memory.medalkatz.com. It is a s
 - `art/backs.mjs`: the six card backs, drawn as SVG.
 - `docs/`: the finished site. GitHub Pages serves this folder, so what is pushed here is live.
 
-The first version used drawn travel posters instead of emojis. They are kept at the tag `poster-cards`.
+The first version used drawn travel posters instead of emojis. They are kept at commit `b8138f8`.
 
 ## Change something
 
