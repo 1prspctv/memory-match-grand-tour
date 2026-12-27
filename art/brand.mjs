@@ -3,7 +3,7 @@ import { INK } from './backs.mjs';
 import { CARD_INFO } from '../src/js/cards.js';
 // Drawn with the open Noto emoji font.
 const glyph = async (sharp, emoji) => (await sharp({ text: { text: emoji, font: 'Noto Color Emoji', rgba: true, dpi: 900 } }).png().toBuffer()).toString('base64');
-const cardSVG = ({ color }, png) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400"><rect width="300" height="400" fill="${INK.cream}"/><rect x="15" y="15" width="270" height="370" rx="14" fill="${color}"/><image x="62" y="112" width="176" height="176" href="data:image/png;base64,${png}"/></svg>`;
+const cardSVG = ({ color }, png) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400"><rect width="300" height="400" fill="${INK.cream}"/><rect x="15" y="15" width="270" height="370" rx="14" fill="${color}"/><image x="46" y="96" width="208" height="208" href="data:image/png;base64,${png}"/></svg>`;
 export default async function brand(sharp) {
   const rays = Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 6.2832, b = a + .1309; return `<path d="M256 256L${256 + 500 * Math.cos(a)} ${256 + 500 * Math.sin(a)}L${256 + 500 * Math.cos(b)} ${256 + 500 * Math.sin(b)}Z" fill="#0F6470"/>`; }).join('');
   const star = (x, y, r, f) => `<path d="M${x} ${y - r}Q${x + r * .15} ${y - r * .15} ${x + r} ${y}Q${x + r * .15} ${y + r * .15} ${x} ${y + r}Q${x - r * .15} ${y + r * .15} ${x - r} ${y}Q${x - r * .15} ${y - r * .15} ${x} ${y - r}Z" fill="${f}"/>`;
